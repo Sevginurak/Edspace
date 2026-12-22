@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="430" height="440" viewBox="0 0 430 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Map" clip-path="url(#clip0_0_203)">
+<path id="Vector" d="M0 0H430V440H0V0Z" fill="#F1F8FF"/>
+<path id="Vector_2" d="M0 0H96C90 46 126 70 110 118C94 166 44 176 48 222C52 268 18 282 0 284V0Z" fill="#DCECFE"/>
+<g id="Group">
+<path id="Vector_3" d="M-10 330C80 300 120 380 215 372C310 364 360 300 440 318" stroke-width="9" stroke-linecap="round" stroke="white"/>
+<path id="Vector_4" d="M120 -10C140 60 110 120 150 200C190 280 120 360 150 450" stroke-width="9" stroke-linecap="round" stroke="white"/>
+<path id="Vector_5" d="M300 -10C280 80 340 140 330 220C320 300 300 380 330 450" stroke-width="9" stroke-linecap="round" stroke="white"/>
+<path id="Vector_6" d="M90 70C180 40 300 90 440 50" stroke-width="9" stroke-linecap="round" stroke="white"/>
+</g>
+<g id="Group_2">
+<path id="Vector_7" d="M390 -10C380 100 410 200 380 450" stroke-width="5" stroke="white"/>
+<path id="Vector_8" d="M330 170L440 190" stroke-width="5" stroke="white"/>
+<path id="Vector_9" d="M50 250L150 210" stroke-width="5" stroke="white"/>
+<path id="Vector_10" d="M60 -10V0" stroke-width="5" stroke="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_203">
+<rect width="430" height="440" fill="white"/>
+</clipPath>
+</defs>
+</svg>

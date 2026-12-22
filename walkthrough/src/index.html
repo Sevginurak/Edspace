@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riders Club — Walkthrough alternatives in motion</title>
+<style>
+/*@FONT@*/
+:root{
+  --ink:#060a0e; --muted:#647486; --primary:#101f30; --info:#2585f4;
+  --border:#e6eaef; --accent-light:#dcecfe; --page:#eef1f5; --s:.6;
+  --shadow:0 2px 8px rgba(18,24,30,.04),0 1px 2px rgba(18,24,30,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Noto Sans',system-ui,sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+
+/* ---------- page ---------- */
+.top{max-width:1360px;margin:0 auto;padding:28px 28px 8px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{margin:0;font-size:26px;line-height:34px;font-weight:600;letter-spacing:-.2px}
+.top p{margin:6px 0 0;color:var(--muted);font-size:15px;line-height:22px;max-width:640px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.ctl{height:40px;padding:0 16px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctl:hover{border-color:#aab4c0}
+.ctl.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.ctl:focus-visible,.step:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.grid{max-width:1360px;margin:0 auto;padding:16px 28px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media (max-width:980px){.grid{grid-template-columns:1fr;max-width:560px}}
+.alt{display:flex;flex-direction:column;align-items:center;text-align:center}
+.alt-head{display:flex;align-items:center;gap:10px}
+.tag{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;font-size:14px;font-weight:600;display:grid;place-items:center}
+.alt h2{margin:0;font-size:19px;line-height:28px;font-weight:600}
+.desc{margin:6px 0 2px;color:var(--ink);font-size:14px;line-height:20px;max-width:380px;min-height:40px}
+.motion{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:19px;max-width:380px;min-height:57px}
+.device-wrap{width:calc(450px * var(--s));height:calc(952px * var(--s));position:relative}
+.device{position:absolute;left:0;top:0;width:450px;height:952px;padding:10px;border-radius:66px;background:#0d141c;transform:scale(var(--s));transform-origin:0 0;box-shadow:0 30px 60px -20px rgba(16,31,48,.35),0 0 0 1px #2a3340 inset}
+.steps{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.step{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
+.step.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.foot{max-width:1360px;margin:0 auto;padding:0 28px 32px;color:var(--muted);font-size:13px;line-height:19px}
+
+/* ---------- phone screen (430 x 932, Figma coordinates) ---------- */
+.screen{position:relative;width:430px;height:932px;border-radius:56px;overflow:hidden;background:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.screen *{-webkit-user-drag:none}
+.content{position:absolute;inset:0}
+.abs,.screen img,.svgabs,.layer,.marker,.pill,.rider,.photo{position:absolute}
+.layer{left:0;top:0;width:430px;height:340px}
+.it{opacity:0}
+.svgabs{overflow:visible}
+.svgabs path,.svgabs circle{transform-box:fill-box;transform-origin:center}
+.island{left:152px;top:11px;width:126px;height:37px;border-radius:20px;background:#000;z-index:50}
+.time{left:24px;top:16px;width:127px;text-align:center;font-size:16px;line-height:24px;font-weight:500}
+.sicons{left:279px;top:22px;width:127px;display:flex;gap:6px;justify-content:center;align-items:center}
+.sicons img{position:static;display:block}
+.marker{border-radius:999px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.marker.blue{background:var(--info)}
+.marker img{position:static;display:block}
+.pill{display:flex;gap:6px;align-items:center;padding:6px 12px 6px 10px;border-radius:999px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+.pill img{position:static;width:16px;height:16px;display:block}
+.pill.joined{padding:6px 12px 6px 6px;gap:8px}
+.mini{display:flex}
+.mini span{width:28px;height:28px;border-radius:999px;background:var(--accent-light);border:2px solid #fff;margin-right:-6px;display:grid;place-items:center;font-size:12px;line-height:16px;font-weight:500}
+.mini span:last-child{margin-right:0}
+.rider{width:44px;height:44px;border-radius:999px;background:var(--accent-light);border:3px solid #fff;display:grid;place-items:center;font-size:14px;line-height:20px;font-weight:500}
+.photo{border-radius:50%;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ripple{border-radius:999px;border:2px solid var(--info);background:rgba(37,133,244,.12);pointer-events:none}
+.fade{left:0;width:430px;pointer-events:none}
+.intro{left:20px;width:390px;text-align:center}
+.intro h3{margin:0;font-size:32px;line-height:40px;font-weight:600}
+.intro p{margin:8px 0 0;font-size:16px;line-height:24px;color:var(--muted)}
+.btn{left:20px;width:390px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:.25px;border:1px solid transparent}
+.btn img{position:static;width:20px;height:20px;display:block}
+.btn.dark{background:var(--primary);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;border-color:var(--primary);color:#12181e}
+.btn.google{background:#fff;border-color:#747775;color:#1f1f1f}
+.btn.apple{background:#000;border-color:#000;color:#fff}
+.btn.fb{background:#0866ff;border-color:#0866ff;color:#fff}
+.divider{left:20px;width:390px;height:36px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;line-height:20px}
+.divider i{flex:1;height:1px;background:var(--border)}
+.terms{left:20px;width:390px;text-align:center;font-size:12px;line-height:16px;color:var(--muted)}
+.terms u{color:var(--primary)}
+.back{left:16px;top:60px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+.back img{position:static;width:16px;height:16px}
+.homebar{left:151px;top:920px;width:128px;height:4px;border-radius:9px;background:var(--ink)}
+.touch{left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:999px;background:rgba(255,255,255,.35);border:2px solid rgba(16,31,48,.35);box-shadow:0 4px 14px rgba(16,31,48,.25);pointer-events:none;opacity:0;z-index:60}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Walkthrough alternatives, in motion</h1>
+    <p>Riders Club mobile app. The three visible options from the Figma file, animated through the whole flow: Record → Plan → Together → Log in. They play in sync so you can compare them side by side. Swipe a phone or tap its steps to look at one on its own.</p>
+  </div>
+  <div class="controls">
+    <button class="ctl primary" id="play"></button>
+    <button class="ctl" id="restart">↺ Restart in sync</button>
+    <button class="ctl" id="speed">Speed 1×</button>
+  </div>
+</header>
+<main class="grid" id="grid"></main>
+<p class="foot">Built from Figma page “Walkthrough Alternatives” (alternative A is hidden in the file, so it isn't included). Photos, icons, route lines and layout come straight from the designs; only the motion is new.</p>
+
+<script>
+/*@ASSETS@*/
+
+/* ================= helpers ================= */
+let SPEED = 1;
+const E = {
+  out: 'cubic-bezier(.22,1,.36,1)',
+  inout: 'cubic-bezier(.65,0,.35,1)',
+  in: 'cubic-bezier(.5,0,.75,0)',
+  spring: 'cubic-bezier(.34,1.56,.64,1)',
+  drop: 'cubic-bezier(.3,1.45,.5,1)',
+};
+const DRAW_E = [.45, .05, .25, 1];
+const DRAW = `cubic-bezier(${DRAW_E})`;
+const drawInv = (() => { // value progress -> time progress for DRAW easing
+  const pts = [];
+  const [ax, ay, bx, by] = DRAW_E;
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300, u = 1 - t;
+    pts.push([3*u*u*t*ax + 3*u*t*t*bx + t*t*t, 3*u*u*t*ay + 3*u*t*t*by + t*t*t]);
+  }
+  return f => { for (const [x, y] of pts) if (y >= f) return x; return 1; };
+})();
+
+function h(tag, cls, ...kids) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  kids.flat().forEach(k => k != null && e.append(k));
+  return e;
+}
+function at(e, x, y, w, hh) {
+  e.style.left = x + 'px'; e.style.top = y + 'px';
+  if (w != null) e.style.width = w + 'px';
+  if (hh != null) e.style.height = hh + 'px';
+  return e;
+}
+function img(key, w, hh) {
+  const i = document.createElement('img');
+  i.src = A[key]; i.alt = ''; i.draggable = false;
+  if (w) { i.width = w; i.style.width = w + 'px'; }
+  if (hh) { i.height = hh; i.style.height = hh + 'px'; }
+  return i;
+}
+let UID = 0;
+function svg(key, x, y, w, hh) {
+  const u = '_' + (++UID);
+  const txt = S[key]
+    .replace(/id="([^"]+)"/g, (m, a) => `id="${a.replace(/\s/g, '_')}${u}"`)
+    .replace(/url\(#([^)]+)\)/g, (m, a) => `url(#${a.replace(/\s/g, '_')}${u})`);
+  const t = document.createElement('template');
+  t.innerHTML = txt.trim();
+  const s = t.content.firstElementChild;
+  s.removeAttribute('style');
+  s.classList.add('svgabs');
+  if (x != null) at(s, x, y, w, hh);
+  return s;
+}
+const paths = s => [...s.querySelectorAll('path')];
+
+/* animation primitives (Web Animations API, fill both so states hold) */
+function an(el, kf, d = 500, delay = 0, e = E.out) {
+  return el.animate(kf, { duration: Math.max(1, d * SPEED), delay: delay * SPEED, easing: e, fill: 'both' });
+}
+const show = el => an(el, [{ opacity: 1 }, { opacity: 1 }], 1);
+const hide = (el, delay = 0) => an(el, [{ opacity: 0 }], 1, delay, 'linear'); // implicit start: stays visible until delay
+const fadeOut = (el, delay = 0, d = 240) => an(el, [{ opacity: 0 }], d, delay, E.in);
+const fadeIn = (el, delay = 0, d = 420) => an(el, [{ opacity: 0 }, { opacity: 1 }], d, delay);
+const pop = (el, delay = 0, d = 560) =>
+  an(el, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], d, delay, E.spring);
+const drop = (el, delay = 0, dy = -26, d = 640) =>
+  an(el, [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'translateY(0)' }], d, delay, E.drop);
+const slideIn = (el, delay = 0, dx = -14) =>
+  an(el, [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], 520, delay);
+const rise = (el, delay = 0, dy = 10) =>
+  an(el, [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], 520, delay);
+
+function prep(p, hidden = true) {
+  const L = p.getTotalLength();
+  p._L = L;
+  p.style.strokeDasharray = `${L} ${L}`;
+  p.style.strokeDashoffset = hidden ? L : 0;
+  if (hidden) p.style.opacity = 0; // avoids a round-cap dot before drawing
+  return p;
+}
+function draw(p, delay = 0, d = 1000, reverse = false) {
+  const L = p._L;
+  return an(p, [{ strokeDashoffset: reverse ? -L : L, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], d, delay, DRAW);
+}
+/* position (0..1) along a path that is closest to a point */
+function fracAt(p, x, y) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i <= 160; i++) {
+    const q = p.getPointAtLength(p._L * i / 160);
+    const dd = (q.x - x) ** 2 + (q.y - y) ** 2;
+    if (dd < bd) { bd = dd; best = i / 160; }
+  }
+  return best;
+}
+const center = el => [parseFloat(el.style.left) + parseFloat(el.style.width) / 2,
+                      parseFloat(el.style.top) + parseFloat(el.style.height) / 2];
+/* when a drawing line reaches an element, pop it */
+function whenReached(el, p, t0, d, { reverse = false, ox = 0, oy = 0, fx = pop, lead = 90 } = {}) {
+  const [cx, cy] = center(el);
+  let f = fracAt(p, cx - ox, cy - oy);
+  if (reverse) f = 1 - f;
+  fx(el, Math.max(0, t0 + d * drawInv(f) - lead));
+}
+/* Figma outlines dashed strokes into one path of many sub-paths: split and order them */
+function splitDashes(p, sx, sy) {
+  const parts = p.getAttribute('d').split(/(?=M)/).map(s => s.trim()).filter(Boolean).map(s => {
+    const n = s.match(/-?[\d.]+/g).map(Number);
+    return { s, x: n[0], y: n[1], ex: n[n.length - 2], ey: n[n.length - 1] };
+  });
+  const out = [];
+  let cx = sx, cy = sy;
+  while (parts.length) {
+    let bi = 0, bd = Infinity;
+    parts.forEach((q, i) => { const dd = (q.x - cx) ** 2 + (q.y - cy) ** 2; if (dd < bd) { bd = dd; bi = i; } });
+    const q = parts.splice(bi, 1)[0];
+    const np = p.cloneNode(false);
+    np.removeAttribute('id');
+    np.setAttribute('d', q.s);
+    np.style.opacity = 0;
+    p.parentNode.insertBefore(np, p);
+    out.push(np);
+    cx = q.ex; cy = q.ey;
+  }
+  p.remove();
+  return out;
+}
+function dashesIn(ds, t0, d) {
+  ds.forEach((p, i) => an(p, [{ opacity: 0 }, { opacity: 1 }], 140, t0 + i * d / ds.length));
+}
+function nearestDash(ds, el) {
+  const [cx, cy] = center(el);
+  let bi = 0, bd = Infinity;
+  ds.forEach((p, i) => {
+    const n = p.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+    const dd = (n[0] - cx) ** 2 + (n[1] - cy) ** 2;
+    if (dd < bd) { bd = dd; bi = i; }
+  });
+  return bi / ds.length;
+}
+function ripple(parent, cx, cy, delay, size = 52) {
+  const r = at(h('div', 'abs ripple ephemeral'), cx - size / 2, cy - size / 2, size, size);
+  parent.append(r);
+  const a = an(r, [{ opacity: .7, transform: 'scale(.7)' }, { opacity: 0, transform: 'scale(2.3)' }], 1000, delay);
+  a.onfinish = () => r.remove();
+}
+
+/* UI pieces from the design system */
+function marker(icon, x, y, { blue = false, size = 44, isz = 20 } = {}) {
+  const m = at(h('div', 'marker it' + (blue ? ' blue' : '')), x, y, size, size);
+  m.append(img(icon, isz, isz));
+  return m;
+}
+function pill(icon, text, x, y) {
+  const p = at(h('div', 'pill it', img('common/' + icon, 16, 16), text), x, y);
+  return p;
+}
+function rider(t, x, y) { const r = at(h('div', 'rider it'), x, y, 44, 44); r.textContent = t; return r; }
+function photo(key, x, y, size, border = 0) {
+  const d = at(h('div', 'photo it'), x, y, size, size);
+  if (border) d.style.border = border + 'px solid #fff';
+  d.append(img(key));
+  return d;
+}
+function iris(el, origin, delay = 0, d = 800) {
+  return an(el, [{ opacity: 1, clipPath: `circle(0% at ${origin})` }, { opacity: 1, clipPath: `circle(145% at ${origin})` }], d, delay, E.inout);
+}
+
+/* ================= shared phone shell ================= */
+const INTRO = [
+  ['Record your ride', 'Look back on the rides you\'ve recorded. Pick a route you liked and hit the road again.'],
+  ['Plan your ride', 'Decide where you\'ll ride and where you\'ll take breaks before you set off.'],
+  ['Ride together', 'Invite your friends, meet at the meeting point and hit the road together.'],
+];
+const STEP_NAMES = ['Record', 'Plan', 'Together', 'Log in'];
+
+class Demo {
+  constructor(cfg) { Object.assign(this, cfg); this.idx = -1; }
+
+  mount(grid) {
+    const sec = h('section', 'alt');
+    const head = h('div', 'alt-head', h('span', 'tag', this.tag), h('h2', null, this.name));
+    const desc = h('p', 'desc', this.desc);
+    const motion = h('p', 'motion', this.motion);
+    this.wrap = h('div', 'device-wrap');
+    const dev = h('div', 'device');
+    this.screen = h('div', 'screen');
+    this.screen.setAttribute('role', 'img');
+    this.screen.setAttribute('aria-label', `${this.tag}. ${this.name}: animated walkthrough`);
+    dev.append(this.screen); this.wrap.append(dev);
+    this.stepsEl = h('div', 'steps');
+    this.stepBtns = STEP_NAMES.map((n, i) => {
+      const b = h('button', 'step', n);
+      b.type = 'button';
+      b.onclick = () => { manual(); this.go(i); };
+      this.stepsEl.append(b);
+      return b;
+    });
+    sec.append(head, desc, motion, this.wrap, this.stepsEl);
+    grid.append(sec);
+    this.buildScreen();
+    this.gestures();
+  }
+
+  buildScreen() {
+    const C = this.content = h('div', 'content');
+    this.screen.append(C);
+    // visual first (lowest), chrome on top
+    this.vis = at(h('div', 'abs'), 0, this.visTop, 430, this.visH);
+    this.vis.style.isolation = 'isolate'; // keep the visual's z-indexes from covering the chrome
+    C.append(this.vis);
+
+    // status bar + island
+    const time = at(h('div', 'abs time', '9:41'), 24, 16);
+    const icons = at(h('div', 'abs sicons', img('common/signal', 18, 12), img('common/wifi', 16, 12), img('common/battery', 27, 13)), 279, 22);
+    this.screen.append(at(h('div', 'abs island'), 152, 11, 126, 37));
+    C.append(time, icons);
+
+    // pagination (3 states, crossfaded)
+    this.pag = [1, 2, 3].map(n => { const s = svg('common/pag' + n, 185, this.pagerTop, 60, 8); s.classList.add('it'); C.append(s); return s; });
+
+    // intro copy
+    this.intros = INTRO.map(([t, p]) => {
+      const box = at(h('div', 'abs intro it'), 20, this.introTop);
+      const h3 = h('h3', null, t), pp = h('p', null, p);
+      box.append(h3, pp); box._h = h3; box._p = pp;
+      C.append(box);
+      return box;
+    });
+
+    // bottom CTAs
+    this.ctas = h('div', 'abs');
+    at(this.ctas, 0, 0, 430, 932); this.ctas.style.pointerEvents = 'none';
+    this.cta = at(h('div', 'abs btn dark', 'Get Started'), 20, 776);
+    this.cta.style.pointerEvents = 'auto';
+    this.cta.onclick = () => { manual(); this.go(3); };
+    const guest = at(h('div', 'abs btn ghost', 'Explore as Guest'), 20, 844);
+    this.ctas.append(this.cta, guest);
+    C.append(this.ctas);
+
+    // log-in chrome
+    this.backBtn = at(h('div', 'abs back it', img('common/back', 16, 16)), 16, 60);
+    this.backBtn.onclick = () => { manual(); this.go(2); };
+    const opt = (cls, icon, label, y) => at(h('div', 'abs btn it ' + cls, img('common/' + icon, 20, 20), label), 20, y);
+    const div = at(h('div', 'abs divider it', h('i'), 'or', h('i')), 20, 744);
+    const terms = at(h('div', 'abs terms it'), 20, 860);
+    terms.innerHTML = 'By continuing, you accept the <u>Terms of use</u> and <u>Privacy policy</u>.';
+    this.loginOpts = [
+      opt('google', 'google', 'Continue with Google', 540),
+      opt('apple', 'apple', 'Continue with Apple', 608),
+      opt('fb', 'facebook', 'Continue with Facebook', 676),
+      div,
+      opt('ghost', 'mail', 'Continue with Email', 792),
+      terms,
+    ];
+    C.append(this.backBtn, ...this.loginOpts);
+    C.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
+    this.touch = h('div', 'abs touch');
+    this.screen.append(this.touch);
+
+    this.alt = this.build(this);
+  }
+
+  gestures() {
+    let x0 = null, y0 = 0;
+    this.screen.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+    this.screen.addEventListener('pointerup', e => {
+      if (x0 == null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy)) return;
+      manual();
+      if (dx < 0 && this.idx < 3) this.go(this.idx + 1);
+      if (dx > 0 && this.idx > 0) this.go(this.idx - 1);
+    });
+  }
+
+  setSteps() { this.stepBtns.forEach((b, i) => b.classList.toggle('on', i === this.idx)); }
+
+  reset() {
+    this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    this.screen.querySelectorAll('.ephemeral').forEach(e => e.remove());
+    this.idx = -1;
+  }
+
+  fadeScreen() { return an(this.content, [{ opacity: 0 }], 260, 0, E.in).finished.catch(() => {}); }
+
+  /* first entry, without a previous slide */
+  enter(i) {
+    an(this.content, [{ opacity: 0 }, { opacity: 1 }], 300);
+    this.idx = i; this.setSteps();
+    if (i === 3) { this.toLogin(-1); return; }
+    this.alt.show(i, -1, 1);
+    this.textIn(i, 1, 150);
+    fadeIn(this.pag[i], 200, 300);
+  }
+
+  async go(i) {
+    const from = this.idx;
+    if (i === from) return;
+    if (from === 3 || from === -1) {
+      if (from === 3) await this.fadeScreen();
+      this.reset(); this.enter(i); return;
+    }
+    this.idx = i; this.setSteps();
+    if (i === 3) { this.toLogin(from); return; }
+    const dir = i > from ? 1 : -1;
+    this.alt.show(i, from, dir);
+    an(this.intros[from], [{ opacity: 0, transform: `translateX(${-dir * 36}px)` }], 280, 0, E.in);
+    this.textIn(i, dir, 140);
+    fadeOut(this.pag[from], 0, 220);
+    fadeIn(this.pag[i], 120, 320);
+  }
+
+  textIn(i, dir, t0) {
+    const b = this.intros[i];
+    an(b, [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none' }], 1);
+    an(b._h, [{ opacity: 0, transform: `translateX(${dir * 44}px)` }, { opacity: 1, transform: 'none' }], 620, t0);
+    an(b._p, [{ opacity: 0, transform: `translateX(${dir * 44}px)` }, { opacity: 1, transform: 'none' }], 620, t0 + 70);
+  }
+
+  toLogin(from) {
+    if (from >= 0) {
+      an(this.intros[from], [{ opacity: 0, transform: 'translateY(-12px)' }], 260, 0, E.in);
+      fadeOut(this.pag[from], 0, 200);
+      an(this.cta, [{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .4 }, { transform: 'scale(1)' }], 260);
+    }
+    an(this.ctas, [{ opacity: 0, transform: 'translateY(30px)' }], 300, 60, E.in);
+    an(this.backBtn, [{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], 500, 450);
+    this.loginOpts.forEach((o, k) => rise(o, 480 + k * 55, 26));
+    this.alt.toLogin(from);
+  }
+
+  swipeHint() {
+    const y = 650;
+    an(this.touch, [
+      { opacity: 0, transform: `translate(340px,${y}px) scale(.8)` },
+      { opacity: 1, transform: `translate(330px,${y}px) scale(1)`, offset: .15 },
+      { opacity: 1, transform: `translate(110px,${y}px) scale(1)`, offset: .8 },
+      { opacity: 0, transform: `translate(90px,${y}px) scale(.9)` },
+    ], 620, 0, 'ease-in-out');
+  }
+  tapHint() {
+    const p = 'translate(215px,804px)';
+    an(this.touch, [
+      { opacity: 0, transform: p + ' scale(1.5)' },
+      { opacity: 1, transform: p + ' scale(1)', offset: .45 },
+      { opacity: 0, transform: p + ' scale(.9)' },
+    ], 520, 0, 'ease-out');
+  }
+}
+
+/* ================= B · Route ring ================= */
+function buildB(dm) {
+  const V = dm.vis;
+  let z = 1;
+  // faint ring track stays put on every slide
+  const track = svg('b/route-record', 0, 0, 430, 340);
+  paths(track).slice(1).forEach(p => p.remove());
+  V.append(track);
+  const layer = () => { const l = h('div', 'layer'); V.append(l); return l; };
+  const slides = [];
+
+  { // Record
+    const l = layer();
+    const ph = photo('common/photo-record', 73, 28, 284);
+    const r = svg('b/route-record', 0, 0, 430, 340);
+    const [tr, arc, dot] = paths(r); tr.remove(); dot.style.opacity = 0;
+    const flag = marker('common/flag', 336.04, 224.05, { blue: true });
+    const pl = pill('route', '128 km', 62.6, 34.61);
+    l.append(ph, r, flag, pl);
+    prep(arc);
+    slides.push({ l, ph, out: [r, flag, pl], enter(t) {
+      iris(ph, '7.6% 88%', t, 820);
+      pop(dot, t + 120);
+      draw(arc, t + 220, 1200);
+      whenReached(flag, arc, t + 220, 1200);
+      slideIn(pl, t + 900);
+    } });
+  }
+  { // Plan
+    const l = layer();
+    const ph = photo('common/photo-plan', 73, 28, 284);
+    const r = svg('b/route-plan', 0, 0, 430, 340);
+    const [tr, dashed, dot] = paths(r); tr.remove(); dot.style.opacity = 0;
+    const fuel = marker('common/fuel', 42.8, 87.31);
+    const coffee = marker('common/coffee', 198.65, -13.9);
+    const flag = marker('common/flag', 336.04, 224.05, { blue: true });
+    l.append(ph, r, fuel, coffee, flag);
+    const ds = splitDashes(dashed, 82.3, 262.9);
+    slides.push({ l, ph, out: [r, fuel, coffee, flag], enter(t) {
+      iris(ph, '9.3% 82.6%', t, 820);
+      pop(dot, t + 120);
+      const d = 1200;
+      dashesIn(ds, t + 220, d);
+      [fuel, coffee, flag].forEach(m => pop(m, t + 160 + d * nearestDash(ds, m)));
+    } });
+  }
+  { // Together
+    const l = layer();
+    const ph = photo('common/photo-together', 73, 28, 284);
+    const r = svg('b/route-together', 0, 0, 430, 340);
+    const [tr, left, right] = paths(r); tr.remove();
+    prep(left); prep(right);
+    const pin = marker('common/map-pin', 189, -18, { blue: true, size: 52, isz: 23 });
+    const dk = rider('DK', 38.93, 198.06), ma = rider('MA', 47.4, 76.98), ey = rider('EY', 343.2, 208.69);
+    l.append(ph, r, pin, dk, ma, ey);
+    slides.push({ l, ph, pin, out: [r, pin, dk, ma, ey], enter(t) {
+      iris(ph, '50% 0%', t, 820);
+      pop(dk, t + 120); pop(ey, t + 200);
+      draw(left, t + 300, 1000); draw(right, t + 300, 1000, true);
+      whenReached(ma, left, t + 300, 1000);
+      drop(pin, t + 1150, -30);
+      ripple(V, 215, 8, t + 1450);
+    } });
+  }
+  const login = (() => {
+    const l = layer();
+    const ph = photo('common/logo', 73, 28, 284);
+    const r = svg('b/route-login', 0, 0, 430, 340);
+    const [ring] = paths(r); prep(ring);
+    const nav = marker('common/navigation', 72.61, 256.4, { blue: true });
+    const pin = marker('common/map-pin', 189, -18, { blue: true, size: 52, isz: 23 });
+    const coffee = marker('common/coffee', 336.04, 224.05);
+    l.append(ph, r, nav, pin, coffee);
+    return { l, ph, ring, nav, pin, coffee };
+  })();
+
+  function leave(from, keepPin) {
+    const s = slides[from];
+    s.out.forEach(e => (keepPin && e === s.pin) ? hide(e) : fadeOut(e));
+    hide(s.ph, 900);
+  }
+  return {
+    show(i, from, dir) {
+      const s = slides[i];
+      s.l.style.zIndex = ++z;
+      s.out.forEach(show);
+      if (from >= 0) leave(from);
+      s.enter(from >= 0 ? 120 : 0);
+    },
+    toLogin(from) {
+      an(V, [{ transform: 'translateY(-28px)' }], 760, 0, E.inout);
+      login.l.style.zIndex = ++z;
+      if (from >= 0) leave(from, from === 2);
+      iris(login.ph, '50% 50%', 120, 820);
+      draw(login.ring, 320, 1300);
+      if (from === 2) show(login.pin); else drop(login.pin, 300, -30);
+      whenReached(login.coffee, login.ring, 320, 1300);
+      whenReached(login.nav, login.ring, 320, 1300);
+    },
+  };
+}
+
+/* ================= C · Location pin ================= */
+function buildC(dm) {
+  const V = dm.vis;            // 430 x 380 at y 172
+  const W = 430;
+  const routes = h('div', 'abs'); at(routes, 0, 0, W * 4, 380);
+  const pins = h('div', 'abs'); at(pins, 0, 0, W, 380);
+  const marks = h('div', 'abs'); at(marks, 0, 0, W * 4, 380);
+  V.append(routes, pins, marks);
+  const point = svg('c/route-point', 206, 365, 18, 18);
+  V.append(point);
+
+  // one continuous route, panel by panel
+  const rRec = svg('c/route-record', 0, 40, 432, 340);
+  const rPlan = svg('c/route-plan', W - 2, 40, 434, 340);
+  const rTog = svg('c/route-together', 2 * W - 2, 40, 433.5, 340);
+  const rLog = svg('c/route-login', 3 * W - 56, 40, 486, 407.5);
+  const road = svg('c/road-ahead', 3 * W, 40, 432, 340);
+  routes.append(rRec, rPlan, rTog, rLog, road);
+  const recPath = prep(paths(rRec)[0], false);
+  const logPath = prep(paths(rLog)[0]);
+  const roadDs = splitDashes(paths(road)[0], 215, 334);
+
+  const start = marker('c/navigation-sm', 44, 340, { blue: true, size: 40, isz: 18 });
+  const km = pill('route', '128 km', 318, 345);
+  const fuel = marker('common/fuel', W + 52, 340);
+  const coffee = marker('common/coffee', W + 334, 340);
+  const joined = at(h('div', 'pill joined it'), 2 * W + 3, 339);
+  const mini = h('div', 'mini', ...['D', 'M', 'E'].map(t => h('span', null, t)));
+  joined.append(mini, '3 joined');
+  const flag = marker('common/flag', 2 * W + 344, 338, { blue: true });
+  marks.append(start, km, fuel, coffee, joined, flag);
+  const panelMarks = [[start, km], [fuel, coffee], [joined, flag]];
+
+  const pinImg = (key, x, y, w, hh) => { const i = img(key, w, hh); i.classList.add('it'); at(i, x, y, w, hh); i.style.transformOrigin = '50% 100%'; return i; };
+  const P = [
+    [pinImg('c/pin-record-a', 57, 4.42, 316, 355.58), pinImg('c/pin-record-b', 40.41, 4.42, 349.64, 355.58)],
+    [pinImg('c/pin-plan-a', 57, 4.42, 316, 355.58), pinImg('c/pin-plan-b', 57, -20.5, 316, 355.58)],
+    [pinImg('c/pin-together-a', 57, 4.42, 316, 355.58), pinImg('c/pin-together-b', 57, 4.05, 321.4, 355.95)],
+  ];
+  const logoPin = svg('c/logo-pin', 57, 4.42, 316, 355.58);
+  logoPin.classList.add('it'); logoPin.style.transformOrigin = '50% 100%';
+  const logo = at(h('div', 'abs photo it'), 82, 29, 266, 266);
+  logo.append(at(img('common/logo', 290, 290), -12, -12, 290, 290));
+  P.forEach(([a, b]) => pins.append(a, b));
+  pins.append(logoPin, logo);
+
+  const pan = (i, t, d = 900) => [routes, marks].forEach(e => an(e, [{ transform: `translateX(${-W * i}px)` }], d, t, E.inout));
+  const pinOut = i => {
+    an(P[i][0], [{ opacity: 0, transform: 'translateY(-36px) scale(.97)' }], 320, 0, E.in);
+    an(P[i][1], [{ opacity: 0, transform: 'translateY(-60px) scale(.97)' }], 320, 0, E.in);
+  };
+  const pinIn = (a, b, t) => {
+    an(a, [{ opacity: 0, transform: 'translateY(-90px) scale(.96)' }, { opacity: 1, transform: 'none' }], 760, t, E.drop);
+    if (b) an(b, [{ opacity: 0, transform: 'translateY(16px) scale(.92)' }, { opacity: 1, transform: 'none' }], 700, t + 330, E.spring);
+    ripple(V, 215, 374, t + 360, 40);
+  };
+  return {
+    show(i, from, dir) {
+      const fresh = from < 0;
+      if (fresh) {
+        pan(i, 0, 1);
+        if (i === 0) { draw(recPath, 0, 1100); pop(start, 0); }
+      } else {
+        pan(i, 0);
+        pinOut(from);
+      }
+      const t = fresh ? (i === 0 ? 500 : 150) : 380;
+      pinIn(P[i][0], P[i][1], t);
+      panelMarks[i].forEach((m, k) => { if (!(fresh && i === 0 && k === 0)) pop(m, t + 500 + k * 120); });
+      if (i === 2) mini.childNodes.forEach((s, k) => pop(s, t + 620 + k * 90, 480));
+    },
+    toLogin(from) {
+      an(V, [{ transform: 'translateY(-80px)' }], 860, 0, E.inout);
+      if (from >= 0) { pan(3, 0); pinOut(from); } else pan(3, 0, 1);
+      pinIn(logoPin, null, 380);
+      an(logo, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 620, 620, E.spring);
+      draw(logPath, 700, 650);
+      dashesIn(roadDs, 1250, 700);
+    },
+  };
+}
+
+/* ================= D · On the map ================= */
+function buildD(dm) {
+  const V = dm.vis;             // 430 x 340 at y 160
+  let z = 3;
+  const map = svg('d/map', 0, -50, 430, 440);
+  map.style.transformOrigin = '50% 0';
+  const fadeTop = at(h('div', 'abs fade'), 0, -50, 430, 90);
+  fadeTop.style.background = 'linear-gradient(to top, rgba(255,255,255,0), #fff)';
+  const fadeBot = at(h('div', 'abs fade'), 0, 280, 430, 110);
+  fadeBot.style.background = 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)';
+  [map, fadeTop, fadeBot].forEach((e, k) => { e.style.zIndex = k; V.append(e); });
+  const layer = () => { const l = h('div', 'layer'); V.append(l); return l; };
+  const slides = [];
+
+  { // Record
+    const l = layer();
+    const r = svg('d/route-record', 0, 0, 430, 340);
+    const route = prep(paths(r)[0]);
+    const ph = photo('common/photo-record', 81, 36, 268, 6);
+    const st = svg('d/start', 34, 290, 20, 20); st.classList.add('it');
+    const flag = marker('common/flag', 364, 178, { blue: true });
+    const km = pill('route', '128 km', 32, 57);
+    const dur = pill('clock', '2 h 40 min', 287, 289);
+    l.append(r, ph, st, flag, km, dur);
+    slides.push({ l, ph, out: [r, st, flag, km, dur], enter(t) {
+      pop(st, t + 140);
+      draw(route, t + 260, 1200);
+      whenReached(flag, route, t + 260, 1200, { fx: (e, d) => drop(e, d) });
+      rise(km, t + 700); rise(dur, t + 1300);
+    } });
+  }
+  { // Plan
+    const l = layer();
+    const r = svg('d/route-plan', 0, 0, 430, 340);
+    const ds = splitDashes(paths(r)[0], 40, 296);
+    const ph = photo('common/photo-plan', 81, 36, 268, 6);
+    const nav = marker('common/navigation', 18, 268, { blue: true });
+    const fuel = marker('common/fuel', 28, 98);
+    const coffee = marker('common/coffee', 302, 4);
+    const flag = marker('common/flag', 362, 240, { blue: true });
+    l.append(r, ph, nav, fuel, coffee, flag);
+    slides.push({ l, ph, out: [r, nav, fuel, coffee, flag], enter(t) {
+      pop(nav, t + 100);
+      const d = 1200;
+      dashesIn(ds, t + 220, d);
+      [fuel, coffee, flag].forEach(m => drop(m, t + 140 + d * nearestDash(ds, m)));
+    } });
+  }
+  { // Together: route splits at the meeting point, both halves draw toward it
+    const l = layer();
+    const r = svg('d/route-together', 0, -10, 430, 350);
+    const full = paths(r)[0];
+    const [m0, c1, c2] = full.getAttribute('d').split('C');
+    const apex = c1.trim().split(/\s+/).slice(-2).join(' ');
+    const a = full.cloneNode(); a.setAttribute('d', `${m0}C${c1}`);
+    const b = full.cloneNode(); b.setAttribute('d', `M${apex}C${c2}`);
+    full.replaceWith(a, b);
+    prep(a); prep(b);
+    const ph = photo('common/photo-together', 81, 36, 268, 6);
+    const pin = marker('common/map-pin', 189, -30, { blue: true, size: 52, isz: 23 });
+    const dk = rider('DK', 18, 228), ma = rider('MA', 44, 74), ey = rider('EY', 370, 228);
+    const time = pill('clock', '09:30', 323.5, 57);
+    l.append(r, ph, pin, dk, ma, ey, time);
+    slides.push({ l, ph, out: [r, pin, dk, ma, ey, time], enter(t) {
+      pop(dk, t + 120); pop(ey, t + 200);
+      draw(a, t + 300, 1000); draw(b, t + 300, 1000, true);
+      whenReached(ma, a, t + 300, 1000, { oy: -10 });
+      drop(pin, t + 1150, -34);
+      ripple(V, 215, -4, t + 1450);
+      rise(time, t + 1350);
+    } });
+  }
+  const login = (() => {
+    const l = layer();
+    const r = svg('d/route-record', 0, 0, 430, 340);
+    const route = prep(paths(r)[0]);
+    const ring = at(h('div', 'abs photo it'), 75, 30, 280, 280); ring.style.background = '#fff';
+    const logo = photo('common/logo', 81, 36, 268);
+    const nav = marker('common/navigation', 22, 278, { blue: true });
+    const pin = marker('common/map-pin', 360, 174, { blue: true, size: 52, isz: 23 });
+    l.append(r, ring, logo, nav, pin);
+    return { l, route, ring, logo, nav, pin };
+  })();
+
+  const breathe = (dir, t = 0) => an(map, [
+    { transform: 'translate(0,0) scale(1)' },
+    { transform: `translate(${-dir * 10}px,6px) scale(1.07)`, offset: .45 },
+    { transform: 'translate(0,0) scale(1)' },
+  ], 1100, t, E.inout);
+  function leave(from) {
+    const s = slides[from];
+    s.out.forEach(e => fadeOut(e));
+    an(s.ph, [{ opacity: 0, transform: 'scale(1.06)' }], 380, 0, E.in);
+  }
+  return {
+    show(i, from, dir) {
+      const s = slides[i];
+      s.l.style.zIndex = ++z;
+      s.out.forEach(show);
+      if (from >= 0) { leave(from); breathe(dir); }
+      const t = from >= 0 ? 150 : 0;
+      an(s.ph, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 760, t + 120, E.out);
+      s.enter(t);
+    },
+    toLogin(from) {
+      an(V, [{ transform: 'translateY(-28px)' }], 760, 0, E.inout);
+      an(map, [{ transform: 'translateY(26px) scaleY(.9318)' }], 760, 0, E.inout);
+      an(fadeTop, [{ transform: 'translateY(26px)' }], 760, 0, E.inout);
+      an(fadeBot, [{ transform: 'translateY(-4px)' }], 760, 0, E.inout);
+      login.l.style.zIndex = ++z;
+      if (from >= 0) leave(from);
+      an(login.ring, [{ opacity: 1, transform: 'scale(.957)' }, { opacity: 1, transform: 'none' }], 600, 200, E.spring);
+      an(login.logo, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 700, 200, E.out);
+      pop(login.nav, 350);
+      draw(login.route, 450, 1200);
+      whenReached(login.pin, login.route, 450, 1200, { fx: (e, d) => drop(e, d, -30) });
+    },
+  };
+}
+
+/* ================= page wiring ================= */
+const demos = [
+  new Demo({
+    key: 'b', tag: 'B', name: 'Route ring',
+    desc: 'A route line runs around the photo, with a marker for each moment of the ride.',
+    motion: 'The route draws around the ring, each stop pops in as the line reaches it, and the next photo opens from the start of the route.',
+    visTop: 160, visH: 340, pagerTop: 524, introTop: 556, build: buildB,
+  }),
+  new Demo({
+    key: 'c', tag: 'C', name: 'Location pin',
+    desc: 'The photo becomes a map pin, and one route runs through all three slides as riders swipe.',
+    motion: 'The route scrolls sideways under a fixed point as you swipe. Each pin drops onto it, then the rider pops out of the frame.',
+    visTop: 172, visH: 380, pagerTop: 132, introTop: 592, build: buildC,
+  }),
+  new Demo({
+    key: 'd', tag: 'D', name: 'On the map',
+    desc: 'The photo sits on a light map, with the route and stops around it.',
+    motion: 'The map gently zooms between slides, the route draws across it and the stops drop in like map pins.',
+    visTop: 160, visH: 340, pagerTop: 524, introTop: 556, build: buildD,
+  }),
+];
+const grid = document.getElementById('grid');
+demos.forEach(d => d.mount(grid));
+
+function fit() {
+  const col = grid.firstElementChild.getBoundingClientRect().width;
+  const one = getComputedStyle(grid).gridTemplateColumns.split(' ').length === 1;
+  const byH = (window.innerHeight - (one ? 120 : 370)) / 952;
+  const s = Math.max(.32, Math.min(.72, col / 450, one ? .72 : byH));
+  document.documentElement.style.setProperty('--s', s.toFixed(3));
+}
+fit();
+addEventListener('resize', fit);
+
+/* ---- sync autoplay ---- */
+const ctl = { token: 0, auto: true, paused: false, frozen: [] };
+const playBtn = document.getElementById('play');
+function label() {
+  playBtn.textContent = !ctl.auto ? '▶ Autoplay' : ctl.paused ? '▶ Play' : '❚❚ Pause';
+}
+function freeze() {
+  ctl.frozen = document.getAnimations().filter(a => a.playState === 'running');
+  ctl.frozen.forEach(a => a.pause());
+}
+function thaw() { ctl.frozen.forEach(a => a.play()); ctl.frozen = []; }
+function sleep(ms, tok) {
+  return new Promise((res, rej) => {
+    let left = ms * SPEED, last = performance.now();
+    const tick = () => {
+      if (tok !== ctl.token) return rej('stop');
+      const now = performance.now();
+      if (!ctl.paused) left -= now - last;
+      last = now;
+      left <= 0 ? res() : setTimeout(tick, 30);
+    };
+    tick();
+  });
+}
+async function loop() {
+  const tok = ++ctl.token;
+  ctl.auto = true; ctl.paused = false; thaw(); label();
+  try {
+    for (;;) {
+      demos.forEach(d => { d.reset(); d.enter(0); });
+      await sleep(3300, tok);
+      for (const k of [1, 2]) {
+        demos.forEach(d => d.swipeHint());
+        await sleep(330, tok);
+        demos.forEach(d => d.go(k));
+        await sleep(3400, tok);
+      }
+      demos.forEach(d => d.tapHint());
+      await sleep(300, tok);
+      demos.forEach(d => d.go(3));
+      await sleep(4300, tok);
+      await Promise.all(demos.map(d => d.fadeScreen()));
+    }
+  } catch (e) { /* stopped */ }
+}
+function manual() {
+  if (!ctl.auto) return;
+  ctl.token++; ctl.auto = false;
+  if (ctl.paused) { ctl.paused = false; thaw(); }
+  label();
+}
+playBtn.onclick = () => {
+  if (!ctl.auto) return loop();
+  ctl.paused = !ctl.paused;
+  ctl.paused ? freeze() : thaw();
+  label();
+};
+document.getElementById('restart').onclick = loop;
+const speedBtn = document.getElementById('speed');
+speedBtn.onclick = () => {
+  SPEED = SPEED === 1 ? 2 : 1;
+  speedBtn.textContent = SPEED === 1 ? 'Speed 1×' : 'Speed 0.5×';
+};
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playBtn.click(); }
+});
+loop();
+</script>
+</body>
+</html>
