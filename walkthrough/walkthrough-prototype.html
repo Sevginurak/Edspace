@@ -164,7 +164,7 @@ button{font:inherit;color:inherit}
 .lock .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,14,.55),rgba(6,10,14,.12))}
 .lock .date{position:absolute;left:0;right:0;top:28px;text-align:center;color:#fff;font-size:16px;line-height:24px;font-weight:500}
 .lock .clock{position:absolute;left:0;right:0;top:48px;text-align:center;color:#fff;font-size:64px;line-height:72px;font-weight:600;letter-spacing:-1px}
-.ncard{position:absolute;left:12px;width:296px;padding:12px 14px;box-sizing:border-box;border-radius:20px;background:rgba(255,255,255,.96);display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(6,10,14,.14)}
+.ncard{text-align:left;position:absolute;left:12px;width:296px;padding:12px 14px;box-sizing:border-box;border-radius:20px;background:rgba(255,255,255,.96);display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(6,10,14,.14)}
 .ncard img{position:static !important;width:38px;height:38px;border-radius:9px;flex:none;background:#101f30}
 .ncard .tx{flex:1;min-width:0}
 .ncard .hd{display:flex;gap:8px;font-size:15px;line-height:22px;font-weight:500;color:var(--ink)}
@@ -955,7 +955,7 @@ class Demo {
     const mchip = h('div', 'chip', img('common/coffee'), 'Coffee stop in 12 km');
     map.append(halo, you, ...stops, mchip);
     const lh = at(h('h2', 'jt h c', 'Allow Riders Club to access your location.'), 20, 528);
-    const lp = at(h('p', 'jt p c', 'To plan routes, provide navigation, and show your position on the map, Riders Club needs access to your phone’s precise location.'), 20, 600);
+    const lp = at(h('p', 'jt p c', 'Plan routes and follow directions with your live position on the map.'), 20, 600);
     const lnote = h('div', 'pnote'); lnote.innerHTML = shield; lnote.append('Only while you use the app. Change it any time.');
     pl.append(map, lh, lp, lnote, cta('Allow location', () => this.askOS('loc')));
     this.locAnim = t => {
@@ -977,8 +977,8 @@ class Demo {
     const n2 = ncard('Ride shared', 'Muhammed has shared a ride with you!', '5m ago', 204, 'behind');
     const n1 = ncard('Turn right in 200 m', 'Then follow the coast road for 12 km.', 'now', 160);
     lock.append(bg, h('div', 'shade'), h('div', 'date', 'Thursday 24 December'), h('div', 'clock', '08:30'), n2, n1);
-    const nh = at(h('h2', 'jt h c', 'Allow Riders Club to send you notification.'), 20, 548);
-    const np = at(h('p', 'jt p c', 'See the next turn, stops and fuel without unlocking your phone.'), 20, 620);
+    const nh = at(h('h2', 'jt h c', 'Allow Riders Club to send you notifications.'), 20, 548);
+    const np = at(h('p', 'jt p c', 'Never miss a turn, a fuel stop or a ride shared by your friends.'), 20, 620);
     pn.append(lock, nh, np, cta('Turn on notifications', () => this.askOS('notif')));
     this.notifAnim = t => {
       an(lock, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], 560, t, E.out);
