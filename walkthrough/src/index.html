@@ -85,10 +85,28 @@ button{font:inherit;color:inherit}
 .helper{position:absolute;left:20px;width:390px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;line-height:16px;color:#00813a}
 .helper.bad{color:#c2410c}
 .helper.wait{color:var(--muted)}
+.atsign{font-size:16px;line-height:24px;color:var(--muted);margin-right:-6px;user-select:none;pointer-events:none}
 .uspin{width:14px;height:14px;border-radius:50%;border:2px solid #dcecfe;border-top-color:#6a97ca;animation:spin .7s linear infinite}
 .field input::placeholder{color:#8a96a3}
 .btn.dark.off{background:#c5ccd3;cursor:default}
-.jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #d5dbe3;border-radius:16px;overflow:hidden;background:#fff}
+.jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #d5dbe3;border-radius:16px;overflow:hidden auto;background:#fff;overscroll-behavior:contain;scrollbar-width:none}
+.jlist::-webkit-scrollbar{display:none}
+.mbody{left:0;top:0;width:430px;height:932px}
+.jempty{position:absolute;left:20px;width:390px;height:184px;border:1.5px dashed #d5dbe3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 48px;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
+.jempty img{position:static !important;opacity:.7}
+.kb{position:absolute;left:0;top:596px;width:430px;height:336px;background:#e6eaef;transform:translateY(336px);padding:8px 4px 0;z-index:5}
+.krow{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.krow.r1{padding:0 20px}
+.key{height:45px;flex:0 0 36px;border-radius:8.5px;background:#fff;box-shadow:0 1px 0 rgba(6,10,14,.28);display:grid;place-items:center;font-size:22px;line-height:1;color:#060a0e;cursor:pointer;user-select:none;transition:background .08s}
+.key img{position:static !important}
+.key.down{background:#c5ccd3}
+.key.fn{background:#c5ccd3;font-size:16px}
+.key.fn.down{background:#fff}
+.key.wide{flex-basis:48px;margin:0 6px}
+.key.mid{flex-basis:46px}.key.emo{flex-basis:46px;font-size:20px}
+.key.space{flex:1 1 auto;font-size:16px}
+.key.go{flex-basis:92px;background:#6a97ca;color:#fff}
+.jpage .homebar{z-index:6}
 .jrow{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;padding:16px;cursor:pointer;color:var(--ink);position:relative}
 .jrow+.jrow{border-top:1px solid #e6eaef}
 .jrow .t{display:block;font-size:16px;line-height:24px}
@@ -103,7 +121,7 @@ button{font:inherit;color:inherit}
 .chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font:inherit;font-size:14px;line-height:20px;color:var(--ink);cursor:pointer}
 .chip.on{background:#6a97ca;border-color:#6a97ca;color:#fff}
 .jnone{padding:20px 16px;font-size:14px;color:var(--muted);text-align:center}
-.jfoot{position:absolute;left:20px;width:390px;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
+.jfoot{position:absolute;left:20px;margin:0;width:390px;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
 .jfoot button{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 .ring{position:absolute;left:55px;top:167px;width:320px;height:320px}
 .ringph{position:absolute;left:75px;top:187px;width:280px;height:280px;border-radius:50%;overflow:hidden}
@@ -691,8 +709,9 @@ class Demo {
     const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
     const up = at(h('p', 'jt p', 'The other riders will see you with this name.'), 20, 184);
     const uf = at(h('label', 'field'), 20, 240);
-    const ui = h('input'); ui.value = ''; ui.placeholder = 'Username'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
-    uf.append(ui);
+    const ui = h('input'); ui.value = ''; ui.placeholder = 'username'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
+    uf.append(h('span', 'atsign', '@'), ui);
+    ui.addEventListener('input', () => { if (ui.value.includes('@')) ui.value = ui.value.replace(/@/g, ''); });
     const uhelp = at(h('div', 'helper'), 20, 304);
     const ucta = cta('Continue', () => this.jGo(1));
     // empty → typing → "Checking…" spinner → available (or a hint when it can't be used)
@@ -725,50 +744,113 @@ class Demo {
     checkName();
     pu.append(uh, up, uf, uhelp, ucta);
 
-    // --- 2. Motorcycle
+    // --- 2. Motorcycle: search only; results appear once you type; a keyboard opens while typing
     const pm = page();
     const mh = at(h('h2', 'jt h', 'Add your motorcycle'), 20, 144);
     const mp = at(h('p', 'jt p', 'Type a make or model and we’ll find it.'), 20, 184);
-    const mf = at(h('label', 'field focus'), 20, 232); mf.style.height = '48px';
-    const mi = h('input'); mi.value = 'honda nt'; mi.setAttribute('aria-label', 'Search motorcycles'); mi.autocomplete = 'off'; mi.spellcheck = false;
+    const mbody = h('div', 'abs mbody');
+    const mf = at(h('label', 'field'), 20, 232); mf.style.height = '48px';
+    const mi = h('input'); mi.placeholder = 'Search make or model'; mi.setAttribute('aria-label', 'Search motorcycles');
+    mi.autocomplete = 'off'; mi.spellcheck = false; mi.setAttribute('inputmode', 'none'); mi.setAttribute('enterkeyhint', 'search');
     const clr = h('button', 'clr', icon('j/icon-clear')); clr.type = 'button'; clr.setAttribute('aria-label', 'Clear search');
     mf.append(icon('j/icon-search'), mi, clr);
     const MODELS = [['Honda NT1100', 'Touring'], ['Honda NT700V Deauville', 'Touring'], ['Honda NT650V Deauville', 'Touring'],
-      ['Honda Africa Twin', 'Adventure'], ['Honda NC750X', 'Adventure'], ['Yamaha Tracer 9 GT', 'Sport touring'], ['BMW R 1300 GS', 'Adventure']];
+      ['Honda Africa Twin', 'Adventure'], ['Honda NC750X', 'Adventure'], ['Honda Gold Wing', 'Touring'],
+      ['Yamaha Tracer 9 GT', 'Sport touring'], ['BMW R 1300 GS', 'Adventure'], ['Ducati Multistrada V4', 'Adventure']];
     const YEARS = ['2026', '2025', '2024', '2023', '2022'];
-    this.moto = { model: 'Honda NT1100', year: '2024' };
-    const list = h('div', 'jlist');
+    this.moto = { model: null, year: null };
+    const empty = at(h('div', 'jempty', icon('j/icon-search'), h('span', null, 'Once you search, matching motorcycles will appear here.')), 20, 304);
+    const list = at(h('div', 'jlist'), 20, 304);
     const mfoot = h('p', 'jfoot'); const manualBtn = h('button', null, 'Enter Manually'); manualBtn.type = 'button';
     manualBtn.onclick = () => this.toast('Manual entry opens here');
     mfoot.append('Not listed? ', manualBtn);
     const mcta = cta('Add Motorcycle', () => this.jGo(2));
     const render = () => {
       const q = mi.value.trim().toLowerCase();
-      const hits = MODELS.filter(([m]) => !q || m.toLowerCase().includes(q)).slice(0, 4);
+      clr.style.visibility = q ? 'visible' : 'hidden';
+      const hits = q ? MODELS.filter(([m]) => m.toLowerCase().includes(q)).slice(0, 6) : [];
+      empty.style.display = q ? 'none' : '';
+      list.style.display = q ? '' : 'none';
+      mfoot.style.display = q ? '' : 'none';
       list.replaceChildren();
-      if (!hits.length) list.append(h('div', 'jnone', 'No motorcycles match “' + mi.value.trim() + '”.'));
+      if (q && !hits.length) list.append(h('div', 'jnone', 'No motorcycles match “' + mi.value.trim() + '”.'));
       hits.forEach(([m, t]) => {
         const r = h('div', 'jrow' + (this.moto.model === m ? ' sel' : ''));
-        r.setAttribute('role', 'radio'); r.setAttribute('aria-checked', this.moto.model === m); r.tabIndex = 0;
+        r.setAttribute('role', 'radio'); r.setAttribute('aria-checked', this.moto.model === m); r.tabIndex = 0; r.dataset.model = m;
         const yrs = h('div', 'years', h('span', 'lab', 'Choose a year'), h('div', 'chips', ...YEARS.map(y => {
           const c = h('button', 'chip' + (this.moto.model === m && this.moto.year === y ? ' on' : ''), y); c.type = 'button';
           c.onclick = e => { e.stopPropagation(); this.moto = { model: m, year: y }; render(); };
           return c;
         })));
         r.append(h('span', 't', m), h('span', 's', t), h('span', 'radio'), yrs);
-        r.onclick = () => { if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); } };
+        r.onclick = () => { kbShow(false); mi.blur(); if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); } };
         list.append(r);
       });
       const shown = hits.some(([m]) => m === this.moto.model);
       mcta.classList.toggle('off', !(shown && this.moto.year));
-      requestAnimationFrame(() => { mfoot.style.top = (304 + list.offsetHeight + 24) + 'px'; });
-      mfoot.style.top = (304 + Math.max(60, hits.length * 77 + (shown ? 80 : 0)) + 24) + 'px';
+      fit();
     };
+    // the list scrolls inside the space that is left: above the keyboard when it is open, above the button when not
+    let kbOpen = false;
+    const fit = () => {
+      const top = 304 - (kbOpen ? 112 : 0), bottom = kbOpen ? 932 - KB_H - 12 : 820;
+      list.style.maxHeight = (bottom - top - (kbOpen ? 0 : 52)) + 'px';
+      requestAnimationFrame(() => { mfoot.style.top = (304 + list.offsetHeight + 20) + 'px'; });
+    };
+    // keyboard (drawn, so you can see what stays visible while typing)
+    const KB_H = 336;
+    const kb = h('div', 'kb'); kb.setAttribute('aria-hidden', 'true');
+    const key = (label, cls, fn) => { const k = h('div', 'key ' + (cls || ''), label);
+      k.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); manual(); k.classList.add('down'); fn(); });
+      ['pointerup', 'pointerleave'].forEach(ev => k.addEventListener(ev, () => k.classList.remove('down')));
+      k.addEventListener('pointerup', e => e.stopPropagation());
+      return k; };
+    const typeCh = ch => { mi.value += ch; render(); };
+    const rowsK = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    this.kbKeys = {};
+    rowsK.forEach((r, n) => {
+      const row = h('div', 'krow r' + n);
+      if (n === 2) row.append(key(img('j/icon-shift', 20, 20), 'fn wide', () => {}));
+      [...r].forEach(c => { const k = key(c, '', () => typeCh(c)); this.kbKeys[c] = k; row.append(k); });
+      if (n === 2) row.append(key(img('j/icon-backspace', 23, 20), 'fn wide', () => { mi.value = mi.value.slice(0, -1); render(); }));
+      kb.append(row);
+    });
+    const spaceK = key('space', 'space', () => typeCh(' ')); this.kbKeys[' '] = spaceK;
+    kb.append(h('div', 'krow r3', key('123', 'fn mid', () => {}), key('🙂', 'fn emo', () => {}), spaceK,
+      key('search', 'fn go', () => { kbShow(false); mi.blur(); })));
+    const kbShow = (on, t = 0) => {
+      if (on === kbOpen) return; kbOpen = on;
+      const d = 380;
+      an(kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], d, t, on ? E.out : E.in);
+      an(mh, [{ opacity: on ? 0 : 1, transform: on ? 'translateY(-40px)' : 'none' }], d, t, E.inout);
+      an(mp, [{ opacity: on ? 0 : 1, transform: on ? 'translateY(-40px)' : 'none' }], d, t, E.inout);
+      an(mbody, [{ transform: on ? 'translateY(-112px)' : 'none' }], d, t, E.inout);
+      an(mcta, [{ opacity: on ? 0 : 1 }], 200, on ? t : t + 200, E.out);
+      mf.classList.toggle('focus', on);
+      fit();
+    };
+    mi.addEventListener('focus', () => kbShow(true));
+    mi.addEventListener('blur', () => kbShow(false));
     mi.addEventListener('input', render);
+    mi.addEventListener('keydown', e => { if (e.key === 'Enter') mi.blur(); });
+    clr.addEventListener('pointerdown', e => e.preventDefault());
     clr.onclick = e => { e.preventDefault(); mi.value = ''; render(); mi.focus(); };
-    mi.addEventListener('focus', () => mf.classList.add('focus')); mi.addEventListener('blur', () => mf.classList.remove('focus'));
+    // autoplay helper: tap the field, type on the keyboard, pick the model and year
+    this.typeMoto = async (text, model, year, tok) => {
+      const wait = ms => new Promise(r => setTimeout(r, ms * SPEED));
+      const ok = () => tok === this.jTypeTok && this.jIdx === 1;
+      kbShow(true); await wait(600);
+      for (const ch of text) { if (!ok()) return; const k = this.kbKeys[ch]; if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120 * SPEED); } typeCh(ch); await wait(160); }
+      await wait(700); if (!ok()) return;
+      const row = list.querySelector(`[data-model="${model}"]`); if (row) row.click();
+      await wait(700); if (!ok()) return;
+      const chip = [...list.querySelectorAll('.jrow.sel .chip')].find(c => c.textContent === year); if (chip) chip.click();
+    };
+    this.clearMoto = () => { mi.value = ''; this.moto = { model: null, year: null }; kbOpen = true; kbShow(false); mi.blur(); render(); };
     render();
-    pm.append(mh, mp, mf, list, mfoot, mcta);
+    mbody.append(mf, empty, list, mfoot);
+    pm.append(mh, mp, mbody, mcta, kb);
+    pm.append(pm.querySelector('.homebar'));
 
     // --- 3. Garage: one screen, progress runs 0 → 100, then welcome
     const pg = page();
@@ -900,6 +982,7 @@ class Demo {
   reset() {
     this.pickTok = (this.pickTok || 0) + 1;
     if (this.clearName) this.clearName();
+    if (this.clearMoto) this.clearMoto();
     if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; this.jpages.forEach(p => { p.style.zIndex = ''; }); }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
@@ -1476,7 +1559,9 @@ async function loop() {
       demos.forEach(d => d.tapHint(215, 872));
       await sleep(300, tok);
       demos.forEach(d => d.jGo(1));
-      await sleep(3200, tok);
+      await sleep(900, tok);
+      demos.forEach(d => d.typeMoto('honda nt', 'Honda NT1100', '2024', d.jTypeTok));
+      await sleep(4600, tok);
       demos.forEach(d => d.tapHint(215, 872));
       await sleep(300, tok);
       demos.forEach(d => d.jGo(2));
