@@ -1788,7 +1788,6 @@ if (PROTO) {
   ctl.auto = false;
   document.body.classList.add('proto');
   document.querySelector('.top h1').textContent = 'Walkthrough prototypes';
-  document.querySelector('.top p').textContent = 'Pick an alternative and try it: tap Continue, Skip and back, swipe between steps, sign in with Google, or jump with the step buttons under the phone.';
   const controls = document.querySelector('.controls');
   controls.innerHTML = '';
   const seg = h('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Alternative');
@@ -1803,7 +1802,7 @@ if (PROTO) {
     fit();
   };
   demos.forEach(d => {
-    const b = h('button', null, d.tag, h('span', 'nm', '· ' + d.name)); b.type = 'button'; b.setAttribute('aria-label', `${d.tag}: ${d.name}`);
+    const b = h('button', null, d.tag, h('span', 'nm', d.name)); b.type = 'button'; b.setAttribute('aria-label', `${d.tag}: ${d.name}`);
     b.onclick = () => pick(d.key); d.segBtn = b; seg.append(b);
   });
   const restart = h('button', 'ctl', '↺ Start over'); restart.type = 'button';
