@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 .ctl:hover{border-color:#aab4c0}
 .ctl.primary{background:var(--primary);border-color:var(--primary);color:#fff}
 .ctl:focus-visible,.step:focus-visible{outline:2px solid var(--info);outline-offset:2px}
-.grid{max-width:1360px;margin:0 auto;padding:16px 28px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.grid{max-width:1360px;margin:0 auto;padding:40px 28px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 @media (max-width:980px){.grid{grid-template-columns:1fr;max-width:560px}}
 .alt{display:flex;flex-direction:column;align-items:center;text-align:center}
 .alt-head{display:flex;align-items:center;gap:10px;margin-bottom:20px}
@@ -37,7 +37,7 @@ button{font:inherit;color:inherit}
 .motion{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:19px;max-width:380px;min-height:57px}
 .device-wrap{width:calc(450px * var(--s));height:calc(952px * var(--s));position:relative}
 .device{position:absolute;left:0;top:0;width:450px;height:952px;padding:10px;border-radius:66px;background:#0d141c;transform:scale(var(--s));transform-origin:0 0;box-shadow:0 30px 60px -20px rgba(16,31,48,.35),0 0 0 1px #2a3340 inset}
-.steps{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.steps{margin-top:28px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .step{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
 .step.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .btn,.skip,.back{transition:scale .12s}
@@ -183,7 +183,7 @@ button{font:inherit;color:inherit}
 .toast{position:absolute;left:50%;top:116px;translate:-50% 0;padding:10px 16px;border-radius:999px;background:rgba(16,31,48,.92);color:#fff;
   font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
 /* prototype mode: one phone at a time, sized to the window */
-body.proto .grid{grid-template-columns:1fr;max-width:560px;padding-top:8px}
+body.proto .grid{grid-template-columns:1fr;max-width:560px;padding-top:32px}
 body.proto .alt{display:none}
 body.proto .alt.cur{display:flex}
 body.proto .motion{display:none}
