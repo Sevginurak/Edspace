@@ -8,7 +8,7 @@
 <style>
 /*@FONT@*/
 :root{
-  --ink:#060a0e; --muted:#647486; --primary:#101f30; --info:#2585f4;
+  --ink:#060a0e; --muted:#647486; --primary:#101f30; --info:#6a97ca;
   --border:#e6eaef; --accent-light:#dcecfe; --page:#eef1f5; --s:.6;
   --shadow:0 2px 8px rgba(18,24,30,.04),0 1px 2px rgba(18,24,30,.04);
 }
@@ -84,6 +84,8 @@ button{font:inherit;color:inherit}
 .divider i{flex:1;height:1px;background:var(--border)}
 .terms{left:20px;width:390px;text-align:center;font-size:12px;line-height:16px;color:var(--muted)}
 .terms u{color:var(--primary)}
+.skip{height:32px;padding:0 12px;border:1px solid var(--primary);border-radius:999px;background:#fff;display:flex;align-items:center;
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:.25px;color:#12181e;cursor:pointer;box-sizing:border-box}
 .back{left:16px;top:60px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
 .back img{position:static;width:16px;height:16px}
 .homebar{left:151px;top:920px;width:128px;height:4px;border-radius:9px;background:var(--ink)}
@@ -463,6 +465,12 @@ class Demo {
       return box;
     });
 
+    // nav bar (52–108): Skip on the walkthrough steps
+    this.skip = at(h('div', 'abs skip', 'Skip'), 0, 64);
+    this.skip.style.right = '16px'; this.skip.style.left = 'auto';
+    this.skip.onclick = () => { manual(); this.go(3); };
+    C.append(this.skip);
+
     // bottom CTAs
     this.ctas = h('div', 'abs');
     at(this.ctas, 0, 0, 430, 932); this.ctas.style.pointerEvents = 'none';
@@ -478,7 +486,7 @@ class Demo {
 
     // log-in chrome
     this.backBtn = at(h('div', 'abs back it', img('common/back', 16, 16)), 16, 60);
-    this.backBtn.onclick = () => { manual(); this.go(2); };
+    this.backBtn.onclick = () => { manual(); if (this.idx > 0 && this.idx < 3) this.go(this.idx - 1); };
     const opt = (cls, icon, label, y) => at(h('div', 'abs btn it ' + cls, img('common/' + icon, 20, 20), label), 20, y);
     const div = at(h('div', 'abs divider it', h('i'), 'or', h('i')), 20, 744);
     const terms = at(h('div', 'abs terms it'), 20, 860);
@@ -534,6 +542,24 @@ class Demo {
     apply(this.guest, 'translate', `0 ${f.guest ? 0 : 16}px`, `0 ${a.guest ? 0 : 16}px`, 520, a.guest ? 200 : 0);
   }
 
+  // nav bar per step (Figma): Record = Skip, Plan = back + Skip, Together = back, Log in = none
+  setNav(i, from) {
+    const vis = k => ({ back: k === 1 || k === 2 ? 1 : 0, skip: k === 0 || k === 1 ? 1 : 0 });
+    const a = vis(i), f = from >= 0 ? vis(from) : a;
+    for (const [el, key] of [[this.backBtn, 'back'], [this.skip, 'skip']]) {
+      el.style.opacity = a[key]; el.style.pointerEvents = a[key] ? 'auto' : 'none';
+      if (a[key] !== f[key]) el.animate({ opacity: [f[key], a[key]] }, { duration: 300 * SPEED, easing: E.out, fill: 'backwards' });
+    }
+  }
+  lift(i) { return i === 2 ? -34 : 0; }
+  setLift(i, from) {
+    const y1 = this.lift(i), y0 = from >= 0 && from < 3 ? this.lift(from) : y1;
+    [this.vis, this.pager.el, ...this.intros].forEach(el => {
+      el.style.translate = `0 ${y1}px`;
+      if (y0 !== y1) el.animate({ translate: [`0 ${y0}px`, `0 ${y1}px`] }, { duration: 620 * SPEED, easing: E.inout, fill: 'backwards' });
+    });
+  }
+
   fadeScreen() { return an(this.content, [{ opacity: 0 }], 260, 0, E.in).finished.catch(() => {}); }
 
   /* first entry, without a previous slide */
@@ -541,7 +567,7 @@ class Demo {
     an(this.content, [{ opacity: 0 }, { opacity: 1 }], 300);
     this.idx = i; this.setSteps();
     if (i === 3) { this.toLogin(-1); return; }
-    this.setCta(i, -1);
+    this.setCta(i, -1); this.setLift(i, -1); this.setNav(i, -1);
     this.alt.show(i, -1, 1);
     this.textIn(i, 1, 150);
     this.pager.set(i, -1, 200);
@@ -557,7 +583,7 @@ class Demo {
     this.idx = i; this.setSteps();
     if (i === 3) { this.toLogin(from); return; }
     const dir = i > from ? 1 : -1;
-    this.setCta(i, from);
+    this.setCta(i, from); this.setLift(i, from); this.setNav(i, from);
     this.alt.show(i, from, dir);
     an(this.intros[from], [{ opacity: 0, transform: `translateX(${-dir * 36}px)` }], 280, 0, E.in);
     this.textIn(i, dir, 140);
@@ -579,7 +605,8 @@ class Demo {
       an(this.cta, [{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .4 }, { transform: 'scale(1)' }], 260);
     }
     an(this.ctas, [{ opacity: 0, transform: 'translateY(30px)' }], 300, 60, E.in);
-    an(this.backBtn, [{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], 500, 450);
+    this.setNav(3, from);
+    this.setLift(3, from);
     this.loginOpts.forEach((o, k) => rise(o, 480 + k * 55, 26));
     this.alt.toLogin(from);
   }
@@ -693,7 +720,7 @@ function buildB(dm) {
       s.enter(from >= 0 ? 120 : 0, from >= 0);
     },
     toLogin(from) {
-      an(V, [{ transform: 'translateY(-28px)' }], 760, 0, E.inout);
+      an(V, [{ transform: 'translateY(-90px)' }], 760, 0, E.inout);
       login.l.style.zIndex = ++z;
       if (from >= 0) { leave(from, from === 2); turnGlobe(slides[from].ph, login.ph, 1); }
       else iris(login.ph, '50% 50%', 120, 820);
@@ -777,7 +804,7 @@ function buildC(dm) {
       if (i === 2) mini.childNodes.forEach((s, k) => pop(s, t + 620 + k * 90, 480));
     },
     toLogin(from) {
-      an(V, [{ transform: 'translateY(-80px)' }], 860, 0, E.inout);
+      an(V, [{ transform: 'translateY(-142px)' }], 860, 0, E.inout);
       if (from >= 0) { pan(3, 0); pinOut(from); } else pan(3, 0, 1);
       pinIn(logoPin, null, 380);
       an(logo, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 620, 620, E.spring);
@@ -892,7 +919,7 @@ function buildD(dm) {
       s.enter(t);
     },
     toLogin(from) {
-      an(V, [{ transform: 'translateY(-28px)' }], 760, 0, E.inout);
+      an(V, [{ transform: 'translateY(-90px)' }], 760, 0, E.inout);
       an(map, [{ transform: 'translateY(26px) scaleY(.9318)' }], 760, 0, E.inout);
       an(fadeTop, [{ transform: 'translateY(26px)' }], 760, 0, E.inout);
       an(fadeBot, [{ transform: 'translateY(-4px)' }], 760, 0, E.inout);
@@ -912,20 +939,20 @@ const demos = [
   new Demo({
     key: 'b', tag: 'B', name: 'Route ring',
     desc: 'A route line runs around the photo, with a marker for each moment of the ride.',
-    motion: 'The route draws around the ring, each stop pops in as the line reaches it, and the next photo opens from the start of the route.',
-    visTop: 160, visH: 340, pagerTop: 524, introTop: 556, build: buildB,
+    motion: 'The photo turns like a globe to show the next one, while the route draws around the ring and each stop pops in as the line reaches it.',
+    visTop: 222, visH: 340, pagerTop: 586, introTop: 618, build: buildB,
   }),
   new Demo({
     key: 'c', tag: 'C', name: 'Location pin',
     desc: 'The photo becomes a map pin, and one route runs through all three slides as riders swipe.',
     motion: 'The route scrolls sideways under a fixed point as you swipe. Each pin drops onto it, then the rider pops out of the frame.',
-    visTop: 172, visH: 380, pagerTop: 132, pagerFlip: true, introTop: 592, build: buildC,
+    visTop: 234, visH: 380, pagerTop: 194, pagerFlip: true, introTop: 654, build: buildC,
   }),
   new Demo({
     key: 'd', tag: 'D', name: 'On the map',
     desc: 'The photo sits on a light map, with the route and stops around it.',
     motion: 'The map gently zooms between slides, the route draws across it and the stops drop in like map pins.',
-    visTop: 160, visH: 340, pagerTop: 524, introTop: 556, build: buildD,
+    visTop: 222, visH: 340, pagerTop: 586, introTop: 618, build: buildD,
   }),
 ];
 const grid = document.getElementById('grid');
