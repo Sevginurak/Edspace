@@ -93,8 +93,10 @@ button{font:inherit;color:inherit}
 .jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #d5dbe3;border-radius:16px;overflow:hidden auto;background:#fff;overscroll-behavior:contain;scrollbar-width:none}
 .jlist::-webkit-scrollbar{display:none}
 .mbody{left:0;top:0;width:430px;height:932px}
-.jempty{position:absolute;left:20px;width:390px;height:184px;border:1.5px dashed #d5dbe3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 48px;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
-.jempty img{position:static !important;opacity:.7}
+.jempty{position:absolute;left:20px;width:390px;padding:12px 20px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
+.jempty img{position:static !important;width:96px;height:96px;border-radius:50%;object-fit:cover}
+.jempty b{margin-top:28px;font-size:24px;line-height:32px;font-weight:600;color:var(--ink)}
+.jempty span{margin-top:8px;font-size:16px;line-height:24px;color:var(--muted)}
 .kb{position:absolute;left:0;top:596px;width:430px;height:336px;background:#e6eaef;transform:translateY(336px);padding:8px 4px 0;z-index:5}
 .krow{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
 .krow.r1{padding:0 20px}
@@ -248,7 +250,7 @@ body.proto .desc{min-height:0;margin-bottom:12px}
 <header class="top">
   <div>
     <h1>Walkthrough alternatives, in motion</h1>
-    <p>Riders Club mobile app. The three visible options from the Figma file, animated through the whole flow: Record → Plan → Together → Log in → Google sign-in. They play in sync so you can compare them side by side. Swipe a phone or tap its steps to look at one on its own.</p>
+    <p>Riders Club mobile app. Three walkthrough options, animated through the whole onboarding, from the walkthrough to sign-up, permissions and home. They play in sync so you can compare them side by side. Swipe a phone or tap its steps to look at one on its own.</p>
   </div>
   <div class="controls">
     <button class="ctl primary" id="play"></button>
@@ -257,7 +259,7 @@ body.proto .desc{min-height:0;margin-bottom:12px}
   </div>
 </header>
 <main class="grid" id="grid"></main>
-<p class="foot">Built from Figma page “Walkthrough Alternatives” (alternative A is hidden in the file, so it isn't included). Photos, icons, route lines and layout come straight from the designs; only the motion is new.</p>
+<p class="foot">Built from Figma page “Walkthrough Alternatives” (options 1, 2 and 3 are B, C and D there). Photos, icons, route lines and layout come straight from the designs; only the motion is new.</p>
 
 <script>
 /*@ASSETS@*/
@@ -588,7 +590,7 @@ class Demo {
       this.stepsEl.append(b);
       return b;
     });
-    sec.append(head, desc, motion, this.wrap, this.stepsEl);
+    sec.append(head, this.wrap, this.stepsEl);
     this.sec = sec;
     grid.append(sec);
     this.buildScreen();
@@ -803,7 +805,7 @@ class Demo {
       ['Yamaha Tracer 9 GT', 'Sport touring'], ['BMW R 1300 GS', 'Adventure'], ['Ducati Multistrada V4', 'Adventure']];
     const YEARS = ['2026', '2025', '2024', '2023', '2022'];
     this.moto = { model: null, year: null };
-    const empty = at(h('div', 'jempty', icon('j/icon-search'), h('span', null, 'Once you search, matching motorcycles will appear here.')), 20, 304);
+    const empty = at(h('div', 'jempty', img('j/empty-bike'), h('b', null, 'No bikes here yet'), h('span', null, 'Search a make or model above, and matching motorcycles will show up here.')), 20, 304);
     const list = at(h('div', 'jlist'), 20, 304);
     const mfoot = h('p', 'jfoot'); const manualBtn = h('button', null, 'Enter Manually'); manualBtn.type = 'button';
     manualBtn.onclick = () => this.toast('Manual entry opens here');
@@ -1629,19 +1631,19 @@ function buildD(dm) {
 /* ================= page wiring ================= */
 const demos = [
   new Demo({
-    key: 'b', tag: 'B', name: 'Route ring',
+    key: 'b', tag: '1', name: 'Route ring',
     desc: 'A route line runs around the photo, with a marker for each moment of the ride.',
     motion: 'The photo turns like a globe to show the next one, while the route draws around the ring and each stop pops in as the line reaches it.',
     visTop: 222, visH: 340, pagerTop: 586, introTop: 618, build: buildB,
   }),
   new Demo({
-    key: 'c', tag: 'C', name: 'Location pin',
+    key: 'c', tag: '2', name: 'Location pin',
     desc: 'The photo becomes a map pin, and one route runs through all three slides as riders swipe.',
     motion: 'One unbroken route runs through all four pages and slides under the point as you swipe. Each pin, rider and all, drops onto it.',
     visTop: 234, visH: 380, pagerTop: 194, pagerFlip: true, introTop: 654, build: buildC,
   }),
   new Demo({
-    key: 'd', tag: 'D', name: 'On the map',
+    key: 'd', tag: '3', name: 'On the map',
     desc: 'The photo sits on a light map, with the route and stops around it.',
     motion: 'The camera glides across the map to the next spot. The photo opens out of the map, then the route and stops arrive around it.',
     visTop: 222, visH: 340, pagerTop: 586, introTop: 618, build: buildD,
