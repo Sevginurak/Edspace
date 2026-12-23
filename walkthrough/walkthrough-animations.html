@@ -755,16 +755,47 @@ class Demo {
     const cta = (label, onclick) => { const b = at(h('div', 'abs btn dark', label), 20, 844); b.setAttribute('role', 'button'); b.onclick = () => { if (!b.classList.contains('off')) { manual(); onclick(); } }; return b; };
     const icon = k => { const i = img(k); i.style.width = i.style.height = '20px'; return i; };
 
+    // drawn keyboard (so you can see what stays visible while typing)
+    const KB_H = 336;
+    const makeKb = (type, back, goLabel, go) => {
+      const kb = h('div', 'kb'); kb.setAttribute('aria-hidden', 'true'); const keys = {};
+      const key = (label, cls, fn) => { const k = h('div', 'key ' + (cls || ''), label);
+        k.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); manual(); k.classList.add('down'); fn(); });
+        ['pointerup', 'pointerleave'].forEach(ev => k.addEventListener(ev, () => k.classList.remove('down')));
+        k.addEventListener('pointerup', e => e.stopPropagation());
+        return k; };
+      ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach((r, n) => {
+        const row = h('div', 'krow r' + n);
+        if (n === 2) row.append(key(img('j/icon-shift', 20, 20), 'fn wide', () => {}));
+        [...r].forEach(c => { const k = key(c, '', () => type(c)); keys[c] = k; row.append(k); });
+        if (n === 2) row.append(key(img('j/icon-backspace', 23, 20), 'fn wide', back));
+        kb.append(row);
+      });
+      keys[' '] = key('space', 'space', () => type(' '));
+      kb.append(h('div', 'krow r3', key('123', 'fn mid', () => {}), key('🙂', 'fn emo', () => {}), keys[' '], key(goLabel, 'fn go', go)));
+      // flash a key, for autoplay typing
+      const press = ch => { const k = keys[ch]; if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120 * SPEED); } };
+      return { kb, keys, press };
+    };
+
     // --- 1. Username
     const pu = page();
     const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
     const up = at(h('p', 'jt p', 'Choose a username for your profile.'), 20, 184);
     const uf = at(h('label', 'field'), 20, 232);
-    const ui = h('input'); ui.value = ''; ui.placeholder = 'username'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
+    const ui = h('input'); ui.value = ''; ui.placeholder = 'username'; ui.inputMode = 'none'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
     uf.append(h('span', 'atsign', '@'), ui);
     ui.addEventListener('input', () => { if (ui.value.includes('@')) ui.value = ui.value.replace(/@/g, ''); });
     const uhelp = at(h('div', 'helper'), 20, 296);
-    const ucta = cta('Continue', () => this.jGo(1));
+    const ucta = cta('Continue', () => { ukbShow(false); ui.blur(); this.jGo(1); });
+    // keyboard opens while the field is focused; Continue rides above it
+    const ukb = makeKb(c => { ui.value += c; ui.dispatchEvent(new Event('input')); }, () => { ui.value = ui.value.slice(0, -1); checkName(); }, 'done', () => { ukbShow(false); ui.blur(); });
+    let ukbOpen = false;
+    const ukbShow = (on, t = 0) => {
+      if (on === ukbOpen) return; ukbOpen = on;
+      an(ukb.kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], 380, t, on ? E.out : E.in);
+      an(ucta, [{ transform: on ? `translateY(${596 - 12 - 56 - 844}px)` : 'none' }], 380, t, E.inout);
+    };
     // empty → typing → "Checking…" spinner → available (or a hint when it can't be used)
     let checkT = 0, checkTok = 0;
     const helper = (cls, ...kids) => {
@@ -785,15 +816,18 @@ class Demo {
       }, 900 * SPEED);
     };
     this.typeName = async (name, tok) => {
-      ui.value = ''; checkName();
-      for (const ch of name) { await new Promise(r => setTimeout(r, 90 * SPEED)); if (tok !== this.jTypeTok) return; ui.value += ch; uf.classList.add('focus'); checkName(); }
-      uf.classList.remove('focus');
+      ui.value = ''; checkName(); uf.classList.add('focus'); ukbShow(true);
+      await new Promise(r => setTimeout(r, 450 * SPEED));
+      for (const ch of name) { await new Promise(r => setTimeout(r, 110 * SPEED)); if (tok !== this.jTypeTok) return; ukb.press(ch); ui.value += ch; checkName(); }
     };
-    this.clearName = () => { this.jTypeTok = (this.jTypeTok || 0) + 1; ui.value = ''; checkName(); uf.classList.remove('focus'); };
+    this.clearName = () => { this.jTypeTok = (this.jTypeTok || 0) + 1; ui.value = ''; checkName(); uf.classList.remove('focus'); ukbOpen = true; ukbShow(false, 0); };
     ui.addEventListener('input', checkName);
-    ui.addEventListener('focus', () => uf.classList.add('focus')); ui.addEventListener('blur', () => uf.classList.remove('focus'));
+    ui.addEventListener('focus', () => { uf.classList.add('focus'); ukbShow(true); });
+    ui.addEventListener('blur', () => { uf.classList.remove('focus'); ukbShow(false); });
+    ui.addEventListener('keydown', e => { if (e.key === 'Enter') ui.blur(); });
+    this.closeNameKb = () => { ukbShow(false); ui.blur(); uf.classList.remove('focus'); };
     checkName();
-    pu.append(uh, up, uf, uhelp, ucta);
+    pu.append(uh, up, uf, uhelp, ucta, ukb.kb);
 
     // --- 2. Motorcycle: search only; results appear once you type; a keyboard opens while typing
     const pm = page();
@@ -881,27 +915,9 @@ class Demo {
       list.style.maxHeight = (bottom - top - (kbOpen ? 0 : 52)) + 'px';
       requestAnimationFrame(() => { mfoot.style.top = (304 + list.offsetHeight + 20) + 'px'; });
     };
-    // keyboard (drawn, so you can see what stays visible while typing)
-    const KB_H = 336;
-    const kb = h('div', 'kb'); kb.setAttribute('aria-hidden', 'true');
-    const key = (label, cls, fn) => { const k = h('div', 'key ' + (cls || ''), label);
-      k.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); manual(); k.classList.add('down'); fn(); });
-      ['pointerup', 'pointerleave'].forEach(ev => k.addEventListener(ev, () => k.classList.remove('down')));
-      k.addEventListener('pointerup', e => e.stopPropagation());
-      return k; };
     const typeCh = ch => { mi.value += ch; render(); };
-    const rowsK = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-    this.kbKeys = {};
-    rowsK.forEach((r, n) => {
-      const row = h('div', 'krow r' + n);
-      if (n === 2) row.append(key(img('j/icon-shift', 20, 20), 'fn wide', () => {}));
-      [...r].forEach(c => { const k = key(c, '', () => typeCh(c)); this.kbKeys[c] = k; row.append(k); });
-      if (n === 2) row.append(key(img('j/icon-backspace', 23, 20), 'fn wide', () => { mi.value = mi.value.slice(0, -1); render(); }));
-      kb.append(row);
-    });
-    const spaceK = key('space', 'space', () => typeCh(' ')); this.kbKeys[' '] = spaceK;
-    kb.append(h('div', 'krow r3', key('123', 'fn mid', () => {}), key('🙂', 'fn emo', () => {}), spaceK,
-      key('search', 'fn go', () => { kbShow(false); mi.blur(); })));
+    const mkb = makeKb(typeCh, () => { mi.value = mi.value.slice(0, -1); render(); }, 'search', () => { kbShow(false); mi.blur(); });
+    const kb = mkb.kb; this.kbKeys = mkb.keys;
     const kbShow = (on, t = 0) => {
       if (on === kbOpen) return; kbOpen = on;
       const d = 380;
@@ -1071,6 +1087,7 @@ class Demo {
   // push (dir 1) or pop (dir -1) between journey pages; k = -1 leaves the journey
   jGo(k, { instant = false, t = 0 } = {}) {
     let from = this.jIdx; if (k === from) return;
+    if (from === 0 && this.closeNameKb) this.closeNameKb();
     if (from === 5) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jpages[4].getAnimations().forEach(x => x.cancel()); from = 4; }
     const dir = k > from ? 1 : -1, d = instant ? 1 : 520;
     this.jIdx = k;
@@ -1720,7 +1737,7 @@ const BEATS = [
   async tok => { demos.forEach(d => d.tapHint(215, 568)); await sleep(300, tok); demos.forEach(d => d.go(G)); await sleep(2000, tok); },
   async tok => { demos.forEach(d => d.tapHint(130, 510)); await sleep(300, tok); demos.forEach(d => d.pickAccount(d.accts[0])); await sleep(2000, tok); },
   async tok => { demos.forEach(d => { d.clearName(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeName('studioscale', d.jTypeTok); }); await sleep(3000, tok); },
-  async tok => { demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.jGo(1)); await sleep(900, tok); },
+  async tok => { demos.forEach(d => d.tapHint(215, 556)); await sleep(300, tok); demos.forEach(d => d.jGo(1)); await sleep(900, tok); },
   async tok => { demos.forEach(d => { d.clearMoto(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeMoto('honda nt', 'Honda NT1100', '2024', d.jTypeTok); }); await sleep(4600, tok); },
   async tok => { demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.jGo(2)); await sleep(2800, tok); },
   async tok => {
