@@ -84,6 +84,9 @@ button{font:inherit;color:inherit}
 .field .clr{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .helper{position:absolute;left:20px;width:390px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;line-height:16px;color:#00813a}
 .helper.bad{color:#c2410c}
+.helper.wait{color:var(--muted)}
+.uspin{width:14px;height:14px;border-radius:50%;border:2px solid #dcecfe;border-top-color:#6a97ca;animation:spin .7s linear infinite}
+.field input::placeholder{color:#8a96a3}
 .btn.dark.off{background:#c5ccd3;cursor:default}
 .jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #d5dbe3;border-radius:16px;overflow:hidden;background:#fff}
 .jrow{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;padding:16px;cursor:pointer;color:var(--ink);position:relative}
@@ -689,17 +692,35 @@ class Demo {
     const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
     const up = at(h('p', 'jt p', 'The other riders will see you with this name.'), 20, 184);
     const uf = at(h('label', 'field'), 20, 240);
-    const ui = h('input'); ui.value = 'studioscale'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
+    const ui = h('input'); ui.value = ''; ui.placeholder = 'Username'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
     uf.append(ui);
     const uhelp = at(h('div', 'helper'), 20, 304);
     const ucta = cta('Continue', () => this.jGo(1));
-    const checkName = () => {
-      const v = ui.value.trim(), ok = /^[a-z0-9._]{3,}$/i.test(v);
-      uhelp.className = 'abs helper' + (ok ? '' : ' bad');
-      uhelp.replaceChildren(...(ok ? [img('j/icon-check-circle-success', 16, 16), 'Username is available.'] : [v ? 'Use at least 3 letters, numbers, dots or underscores.' : 'Pick a username.']));
+    // empty → typing → "Checking…" spinner → available (or a hint when it can't be used)
+    let checkT = 0, checkTok = 0;
+    const helper = (cls, ...kids) => {
+      uhelp.className = 'abs helper ' + cls; uhelp.replaceChildren(...kids);
       uhelp.querySelectorAll('img').forEach(i => i.style.position = 'static');
-      ucta.classList.toggle('off', !ok);
+      an(uhelp, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], 220, 0, E.out);
     };
+    const checkName = () => {
+      const v = ui.value.trim(), tok = ++checkTok;
+      clearTimeout(checkT); ucta.classList.add('off');
+      if (!v) { uhelp.replaceChildren(); return; }
+      if (!/^[a-z0-9._]{3,}$/i.test(v)) { checkT = setTimeout(() => tok === checkTok && helper('bad', 'Use at least 3 letters, numbers, dots or underscores.'), 500 * SPEED); return; }
+      if (!uhelp.querySelector('.uspin')) helper('wait', h('span', 'uspin'), 'Checking availability…');
+      checkT = setTimeout(() => {
+        if (tok !== checkTok) return;
+        helper('', img('j/icon-check-circle-success', 16, 16), 'Username is available.');
+        ucta.classList.remove('off');
+      }, 900 * SPEED);
+    };
+    this.typeName = async (name, tok) => {
+      ui.value = ''; checkName();
+      for (const ch of name) { await new Promise(r => setTimeout(r, 90 * SPEED)); if (tok !== this.jTypeTok) return; ui.value += ch; uf.classList.add('focus'); checkName(); }
+      uf.classList.remove('focus');
+    };
+    this.clearName = () => { this.jTypeTok = (this.jTypeTok || 0) + 1; ui.value = ''; checkName(); uf.classList.remove('focus'); };
     ui.addEventListener('input', checkName);
     ui.addEventListener('focus', () => uf.classList.add('focus')); ui.addEventListener('blur', () => uf.classList.remove('focus'));
     checkName();
@@ -879,6 +900,7 @@ class Demo {
 
   reset() {
     this.pickTok = (this.pickTok || 0) + 1;
+    if (this.clearName) this.clearName();
     if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; this.jpages.forEach(p => { p.style.zIndex = ''; }); }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
@@ -1449,7 +1471,9 @@ async function loop() {
       demos.forEach(d => d.tapHint(130, 510));
       await sleep(300, tok);
       demos.forEach(d => d.pickAccount(d.accts[0]));
-      await sleep(3200, tok);
+      await sleep(2000, tok);
+      demos.forEach(d => { d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeName('studioscale', d.jTypeTok); });
+      await sleep(3000, tok);
       demos.forEach(d => d.tapHint(215, 872));
       await sleep(300, tok);
       demos.forEach(d => d.jGo(1));
