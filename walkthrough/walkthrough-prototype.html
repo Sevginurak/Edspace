@@ -84,7 +84,7 @@ body.proto .desc{min-height:0;margin-bottom:12px}
 .photo{border-radius:50%;overflow:hidden}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .globe canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-.ripple{border-radius:999px;border:2px solid var(--info);background:rgba(37,133,244,.12);pointer-events:none}
+.ripple{border-radius:999px;border:2px solid var(--info);background:rgba(106,151,202,.14);pointer-events:none}
 .fade{left:0;width:430px;pointer-events:none}
 .intro{left:20px;width:390px;text-align:center}
 .intro h3{margin:0;font-size:32px;line-height:40px;font-weight:600}
@@ -272,7 +272,9 @@ function nearestDash(ds, el) {
 function ripple(parent, cx, cy, delay, size = 52) {
   const r = at(h('div', 'abs ripple ephemeral'), cx - size / 2, cy - size / 2, size, size);
   parent.append(r);
-  const a = an(r, [{ opacity: .7, transform: 'scale(.7)' }, { opacity: 0, transform: 'scale(2.3)' }], 1000, delay);
+  r.style.opacity = 0; // stays hidden until its start time
+  const a = r.animate([{ opacity: .7, transform: 'scale(.7)' }, { opacity: 0, transform: 'scale(2.3)' }],
+    { duration: 1000 * SPEED, delay: delay * SPEED, easing: E.out, fill: 'forwards' });
   a.onfinish = () => r.remove();
 }
 
@@ -780,16 +782,40 @@ function buildC(dm) {
   const point = svg('c/route-point', 206, 365, 18, 18);
   V.append(point);
 
-  // one continuous route, panel by panel
-  const rRec = svg('c/route-record', 0, 40, 432, 340);
-  const rPlan = svg('c/route-plan', W - 2, 40, 434, 340);
-  const rTog = svg('c/route-together', 2 * W - 2, 40, 433.5, 340);
-  const rLog = svg('c/route-login', 3 * W - 56, 40, 486, 407.5);
-  const road = svg('c/road-ahead', 3 * W, 40, 432, 340);
-  routes.append(rRec, rPlan, rTog, rLog, road);
-  const recPath = prep(paths(rRec)[0], false);
-  const logPath = prep(paths(rLog)[0]);
-  const roadDs = splitDashes(paths(road)[0], 215, 334);
+  // ONE continuous route through all four pages: a gentle wave that passes through the pin tip
+  // (x 215, y 374) at the middle of every page. Solid up to Log in, dotted "road ahead" after it.
+  const lineY = x => 368 + 6 * Math.cos(2 * Math.PI * (x - 215) / W);
+  const X0 = 64, XL = 3 * W + 215, XE = 4 * W + 40, TOTAL = 4 * W + 80;
+  const NS = 'http://www.w3.org/2000/svg';
+  const wave = (a, b) => { let d = ''; for (let x = a; x <= b + .01; x += 5) d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + lineY(x).toFixed(2); return d; };
+  const line = document.createElementNS(NS, 'svg');
+  line.setAttribute('width', TOTAL); line.setAttribute('height', 380); line.setAttribute('overflow', 'visible');
+  Object.assign(line.style, { position: 'absolute', left: '0px', top: '0px', width: TOTAL + 'px', height: '380px' });
+  const mk = (d, dots) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#6a97ca');
+    p.setAttribute('stroke-width', 4); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+    if (dots) p.setAttribute('stroke-dasharray', '0.1 11');
+    line.append(p); return p;
+  };
+  mk(wave(X0, XL));
+  const dotsSvg = line.cloneNode(); line.after(dotsSvg);
+  const solid = line, ahead = (() => { const g = dotsSvg; const p = mk(wave(XL, XE), true); g.append(p); return g; })();
+  routes.append(solid, ahead);
+  ahead.style.opacity = 0;
+  // reveal the solid line from the left up to the right edge of page i (clip, so the line stays one piece)
+  const revealTo = (i, t, d) => an(solid, [
+    { clipPath: `inset(-20px ${TOTAL - (X0 - 4)}px -20px -20px)` },
+    { clipPath: `inset(-20px ${TOTAL - W * (i + 1)}px -20px -20px)`, offset: .999 },
+    { clipPath: 'inset(-20px -20px -20px -20px)' }], d, t, E.out);
+  // the circle rides on the line: while the pages slide, it follows the curve at the centre of the screen
+  const follow = () => {
+    if (!point.isConnected) return;
+    const m = new DOMMatrixReadOnly(getComputedStyle(routes).transform);
+    point.style.translate = `0 ${(lineY(215 - m.m41) - 374).toFixed(2)}px`;
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
 
   const start = marker('c/navigation-sm', 44, 340, { blue: true, size: 40, isz: 18 });
   const km = pill('route', '128 km', 318, 345);
@@ -802,27 +828,28 @@ function buildC(dm) {
   marks.append(start, km, fuel, coffee, joined, flag);
   const panelMarks = [[start, km], [fuel, coffee], [joined, flag]];
 
-  const pinImg = (key, x, y, w, hh) => { const i = img(key, w, hh); i.classList.add('it'); at(i, x, y, w, hh); i.style.transformOrigin = '50% 100%'; return i; };
+  // each pin is ONE layer: the photo inside the pin and its cut-out rider are composed together and move as one
+  const pinImg = (key, x, y, w, hh) => at(img(key, w, hh), x, y, w, hh);
+  const group = (...kids) => {
+    const g = at(h('div', 'abs it'), 0, 0, W, 380);
+    g.style.transformOrigin = '215px 360px'; // the pin's tip
+    g.append(...kids); return g;
+  };
   const P = [
-    [pinImg('c/pin-record-a', 57, 4.42, 316, 355.58), pinImg('c/pin-record-b', 40.41, 4.42, 349.64, 355.58)],
-    [pinImg('c/pin-plan-a', 57, 4.42, 316, 355.58), pinImg('c/pin-plan-b', 57, -20.5, 316, 355.58)],
-    [pinImg('c/pin-together-a', 57, 4.42, 316, 355.58), pinImg('c/pin-together-b', 57, 4.05, 321.4, 355.95)],
+    group(pinImg('c/pin-record-a', 57, 4.42, 316, 355.58), pinImg('c/pin-record-b', 40.41, 4.42, 349.64, 355.58)),
+    group(pinImg('c/pin-plan-a', 57, 4.42, 316, 355.58), pinImg('c/pin-plan-b', 57, -20.5, 316, 355.58)),
+    group(pinImg('c/pin-together-a', 57, 4.42, 316, 355.58), pinImg('c/pin-together-b', 57, 4.05, 321.4, 355.95)),
   ];
-  const logoPin = svg('c/logo-pin', 57, 4.42, 316, 355.58);
-  logoPin.classList.add('it'); logoPin.style.transformOrigin = '50% 100%';
-  const logo = at(h('div', 'abs photo it'), 82, 29, 266, 266);
+  const logoPinSvg = svg('c/logo-pin', 57, 4.42, 316, 355.58);
+  const logo = at(h('div', 'abs photo'), 82, 29, 266, 266);
   logo.append(at(img('common/logo', 290, 290), -12, -12, 290, 290));
-  P.forEach(([a, b]) => pins.append(a, b));
-  pins.append(logoPin, logo);
+  const logoPin = group(logoPinSvg, logo);
+  pins.append(...P, logoPin);
 
   const pan = (i, t, d = 900) => [routes, marks].forEach(e => an(e, [{ transform: `translateX(${-W * i}px)` }], d, t, E.inout));
-  const pinOut = i => {
-    an(P[i][0], [{ opacity: 0, transform: 'translateY(-36px) scale(.97)' }], 320, 0, E.in);
-    an(P[i][1], [{ opacity: 0, transform: 'translateY(-60px) scale(.97)' }], 320, 0, E.in);
-  };
-  const pinIn = (a, b, t) => {
-    an(a, [{ opacity: 0, transform: 'translateY(-90px) scale(.96)' }, { opacity: 1, transform: 'none' }], 760, t, E.drop);
-    if (b) an(b, [{ opacity: 0, transform: 'translateY(16px) scale(.92)' }, { opacity: 1, transform: 'none' }], 700, t + 330, E.spring);
+  const pinOut = i => an(P[i], [{ opacity: 0, transform: 'translateY(-36px) scale(.97)' }], 320, 0, E.in);
+  const pinIn = (g, t) => {
+    an(g, [{ opacity: 0, transform: 'translateY(-90px) scale(.96)' }, { opacity: 1, transform: 'none' }], 760, t, E.drop);
     ripple(V, 215, 374, t + 360, 40);
   };
   return {
@@ -830,23 +857,22 @@ function buildC(dm) {
       const fresh = from < 0;
       if (fresh) {
         pan(i, 0, 1);
-        if (i === 0) { draw(recPath, 0, 1100); pop(start, 0); }
+        if (i === 0) { revealTo(0, 0, 1100); pop(start, 0); }
       } else {
         pan(i, 0);
         pinOut(from);
       }
       const t = fresh ? (i === 0 ? 500 : 150) : 380;
-      pinIn(P[i][0], P[i][1], t);
+      pinIn(P[i], t);
       panelMarks[i].forEach((m, k) => { if (!(fresh && i === 0 && k === 0)) pop(m, t + 500 + k * 120); });
       if (i === 2) mini.childNodes.forEach((s, k) => pop(s, t + 620 + k * 90, 480));
     },
     toLogin(from) {
       an(V, [{ transform: 'translateY(-142px)' }], 860, 0, E.inout);
       if (from >= 0) { pan(3, 0); pinOut(from); } else pan(3, 0, 1);
-      pinIn(logoPin, null, 380);
-      an(logo, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 620, 620, E.spring);
-      draw(logPath, 700, 650);
-      dashesIn(roadDs, 1250, 700);
+      pinIn(logoPin, 380);
+      an(ahead, [{ opacity: 1, clipPath: `inset(-20px ${TOTAL - XL}px -20px -20px)` },
+        { opacity: 1, clipPath: 'inset(-20px -20px -20px -20px)' }], 900, 1000, E.out);
     },
   };
 }
@@ -855,8 +881,28 @@ function buildC(dm) {
 function buildD(dm) {
   const V = dm.vis;             // 430 x 340 at y 160
   let z = 3;
-  const map = svg('d/map', 0, -50, 430, 440);
-  map.style.transformOrigin = '50% 0';
+  // the map is a big seamless world (mirrored copies of the design's map) seen through a 430 x 440 window;
+  // each step sits at its own spot, and changing step moves the camera across it
+  const map = at(h('div', 'abs'), 0, -50, 430, 440);
+  map.style.transformOrigin = '50% 0'; map.style.overflow = 'hidden';
+  const lens = at(h('div', 'abs'), 0, 0, 430, 440); lens.style.transformOrigin = '50% 45%';
+  const world = at(h('div', 'abs'), 0, 0, 430, 440);
+  for (let r = -1; r <= 1; r++) for (let c = -1; c <= 4; c++) {
+    const t = svg('d/map', c * 430, r * 440, 430, 440);
+    t.style.transform = `scale(${c % 2 ? -1 : 1},${r % 2 ? -1 : 1})`;
+    world.append(t);
+  }
+  lens.append(world); map.append(lens);
+  const CAM = [[0, 0], [-300, -70], [-610, 40], [-860, -30]];
+  const camAt = i => `translate(${CAM[i][0]}px,${CAM[i][1]}px)`;
+  const camera = (i, from) => {
+    world.style.transform = camAt(i);
+    if (from < 0 || from === i) return 0;
+    const d = 1050;
+    world.animate([{ transform: camAt(from) }, { transform: camAt(i) }], { duration: d * SPEED, delay: 120 * SPEED, easing: E.inout, fill: 'backwards' });
+    lens.animate([{ transform: 'scale(1)' }, { transform: 'scale(.86)', offset: .5 }, { transform: 'scale(1)' }], { duration: d * SPEED, delay: 120 * SPEED, easing: E.inout });
+    return 120 + d;
+  };
   const fadeTop = at(h('div', 'abs fade'), 0, -50, 430, 90);
   fadeTop.style.background = 'linear-gradient(to top, rgba(255,255,255,0), #fff)';
   const fadeBot = at(h('div', 'abs fade'), 0, 280, 430, 110);
@@ -935,25 +981,27 @@ function buildD(dm) {
     return { l, route, ring, logo, nav, pin };
   })();
 
-  const breathe = (dir, t = 0) => an(map, [
-    { transform: 'translate(0,0) scale(1)' },
-    { transform: `translate(${-dir * 10}px,6px) scale(1.07)`, offset: .45 },
-    { transform: 'translate(0,0) scale(1)' },
-  ], 1100, t, E.inout);
+  const openFromMap = (el, t) => {
+    an(el, [{ opacity: 1, clipPath: 'circle(0% at 50% 50%)', transform: 'scale(.92)' },
+      { opacity: 1, clipPath: 'circle(50% at 50% 50%)', transform: 'none' }], 720, t, E.out);
+    ripple(V, 215, 170, t, 90);
+  };
   function leave(from) {
     const s = slides[from];
-    s.out.forEach(e => fadeOut(e));
-    an(s.ph, [{ opacity: 0, transform: 'scale(1.06)' }], 380, 0, E.in);
+    s.out.forEach(e => fadeOut(e, 0, 220));
+    // the photo sinks back into the map
+    an(s.ph, [{ opacity: 1, clipPath: 'circle(50% at 50% 50%)', transform: 'none' },
+      { opacity: 1, clipPath: 'circle(0% at 50% 50%)', transform: 'scale(.9)' }], 420, 80, E.in);
   }
   return {
     show(i, from, dir) {
       const s = slides[i];
       s.l.style.zIndex = ++z;
       s.out.forEach(show);
-      if (from >= 0) { leave(from); breathe(dir); }
-      const t = from >= 0 ? 150 : 0;
-      an(s.ph, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 760, t + 120, E.out);
-      s.enter(t);
+      let t = 0;
+      if (from >= 0) { leave(from); t = camera(i, from) - 220; } else camera(i, -1);
+      openFromMap(s.ph, t);   // 1. the photo opens out of the map where the camera lands
+      s.enter(t + 380);       // 2. then the route, pins and labels arrive around it
     },
     toLogin(from) {
       an(V, [{ transform: 'translateY(-90px)' }], 760, 0, E.inout);
@@ -961,12 +1009,12 @@ function buildD(dm) {
       an(fadeTop, [{ transform: 'translateY(26px)' }], 760, 0, E.inout);
       an(fadeBot, [{ transform: 'translateY(-4px)' }], 760, 0, E.inout);
       login.l.style.zIndex = ++z;
-      if (from >= 0) leave(from);
-      an(login.ring, [{ opacity: 1, transform: 'scale(.957)' }, { opacity: 1, transform: 'none' }], 600, 200, E.spring);
-      an(login.logo, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], 700, 200, E.out);
-      pop(login.nav, 350);
-      draw(login.route, 450, 1200);
-      whenReached(login.pin, login.route, 450, 1200, { fx: (e, d) => drop(e, d, -30) });
+      let t = 200;
+      if (from >= 0) { leave(from); t = camera(3, from) - 220; } else camera(3, -1);
+      openFromMap(login.ring, t); openFromMap(login.logo, t + 60);
+      pop(login.nav, t + 380);
+      draw(login.route, t + 460, 1200);
+      whenReached(login.pin, login.route, t + 460, 1200, { fx: (e, d) => drop(e, d, -30) });
     },
   };
 }
@@ -982,13 +1030,13 @@ const demos = [
   new Demo({
     key: 'c', tag: 'C', name: 'Location pin',
     desc: 'The photo becomes a map pin, and one route runs through all three slides as riders swipe.',
-    motion: 'The route scrolls sideways under a fixed point as you swipe. Each pin drops onto it, then the rider pops out of the frame.',
+    motion: 'One unbroken route runs through all four pages and slides under the point as you swipe. Each pin, rider and all, drops onto it.',
     visTop: 234, visH: 380, pagerTop: 194, pagerFlip: true, introTop: 654, build: buildC,
   }),
   new Demo({
     key: 'd', tag: 'D', name: 'On the map',
     desc: 'The photo sits on a light map, with the route and stops around it.',
-    motion: 'The map gently zooms between slides, the route draws across it and the stops drop in like map pins.',
+    motion: 'The camera glides across the map to the next spot. The photo opens out of the map, then the route and stops arrive around it.',
     visTop: 222, visH: 340, pagerTop: 586, introTop: 618, build: buildD,
   }),
 ];
