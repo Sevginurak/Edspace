@@ -328,6 +328,19 @@ const paths = s => [...s.querySelectorAll('path')];
 function an(el, kf, d = 500, delay = 0, e = E.out) {
   return el.animate(kf, { duration: Math.max(1, d * SPEED), delay: delay * SPEED, easing: e, fill: 'both' });
 }
+// like an(), but once it lands the end state is written as a plain style and the animation is dropped.
+// Safari can hit-test taps against stale positions of finished, still-filling transform animations,
+// so anything that moves and must stay tappable (pages, the list under the keyboard) settles this way.
+function slide(el, kf, d = 500, delay = 0, e = E.out) {
+  const a = an(el, kf, d, delay, e), last = kf[kf.length - 1];
+  el.dataset.sl = '1'; (el._sl = el._sl || []).push(a);
+  a.finished.then(() => {
+    if (el._sl[el._sl.length - 1] !== a) return;
+    for (const k in last) if (k !== 'offset' && k !== 'easing') el.style[k] = last[k];
+    el._sl.forEach(x => x.cancel()); el._sl = [];
+  }).catch(() => {});
+  return a;
+}
 const show = el => an(el, [{ opacity: 1 }, { opacity: 1 }], 1);
 const hide = (el, delay = 0) => an(el, [{ opacity: 0 }], 1, delay, 'linear'); // implicit start: stays visible until delay
 const fadeOut = (el, delay = 0, d = 240) => an(el, [{ opacity: 0 }], d, delay, E.in);
@@ -793,8 +806,8 @@ class Demo {
     let ukbOpen = false;
     const ukbShow = (on, t = 0) => {
       if (on === ukbOpen) return; ukbOpen = on;
-      an(ukb.kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], 380, t, on ? E.out : E.in);
-      an(ucta, [{ transform: on ? `translateY(${596 - 12 - 56 - 844}px)` : 'none' }], 380, t, E.inout);
+      slide(ukb.kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], 380, t, on ? E.out : E.in);
+      slide(ucta, [{ transform: on ? `translateY(${596 - 12 - 56 - 844}px)` : 'none' }], 380, t, E.inout);
     };
     // empty → typing → "Checking…" spinner → available (or a hint when it can't be used)
     let checkT = 0, checkTok = 0;
@@ -900,6 +913,8 @@ class Demo {
           const moved = Math.hypot(e.clientX - px, e.clientY - py); px = null;
           if (moved < 10) pick();
         });
+        // and on click too, in case a browser skips pointer events; picking twice does nothing
+        r.addEventListener('click', e => { if (!e.target.closest('.chip,.all,.mphoto')) pick(); });
         r.pick = pick;
         r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
         list.append(r);
@@ -921,11 +936,11 @@ class Demo {
     const kbShow = (on, t = 0) => {
       if (on === kbOpen) return; kbOpen = on;
       const d = 380;
-      an(kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], d, t, on ? E.out : E.in);
-      an(mh, [{ opacity: on ? 0 : 1, transform: on ? 'translateY(-40px)' : 'none' }], d, t, E.inout);
-      an(mp, [{ opacity: on ? 0 : 1, transform: on ? 'translateY(-40px)' : 'none' }], d, t, E.inout);
-      an(mbody, [{ transform: on ? 'translateY(-112px)' : 'none' }], d, t, E.inout);
-      an(mcta, [{ opacity: on ? 0 : 1 }], 200, on ? t : t + 200, E.out);
+      slide(kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], d, t, on ? E.out : E.in);
+      slide(mh, [{ opacity: on ? 0 : 1, transform: on ? 'translateY(-40px)' : 'none' }], d, t, E.inout);
+      slide(mp, [{ opacity: on ? 0 : 1, transform: on ? 'translateY(-40px)' : 'none' }], d, t, E.inout);
+      slide(mbody, [{ transform: on ? 'translateY(-112px)' : 'none' }], d, t, E.inout);
+      slide(mcta, [{ opacity: on ? 0 : 1 }], 200, on ? t : t + 200, E.out);
       mf.classList.toggle('focus', on);
       fit();
     };
@@ -1092,12 +1107,12 @@ class Demo {
     const dir = k > from ? 1 : -1, d = instant ? 1 : 520;
     this.jIdx = k;
     this.jw.style.pointerEvents = k >= 0 ? 'auto' : 'none';
-    if (from >= 0) an(this.jpages[from], [{ transform: dir > 0 ? 'translateX(-28%)' : 'translateX(100%)', filter: dir > 0 ? 'brightness(.92)' : 'none' }], d, t, E.inout);
+    if (from >= 0) slide(this.jpages[from], [{ transform: dir > 0 ? 'translateX(-28%)' : 'translateX(100%)', filter: dir > 0 ? 'brightness(.92)' : 'none' }], d, t, E.inout);
     if (k >= 0) {
       // a pushed page slides in on top; a popped-to page waits underneath the one sliding away
       if (dir > 0) this.jpages[k].style.zIndex = this.jz = (this.jz || 1) + 1;
       else this.jpages[k].style.zIndex = (this.jz || 2) - 1;
-      an(this.jpages[k], [{ transform: dir > 0 ? 'translateX(100%)' : 'translateX(-28%)', filter: dir > 0 ? 'none' : 'brightness(.92)' },
+      slide(this.jpages[k], [{ transform: dir > 0 ? 'translateX(100%)' : 'translateX(-28%)', filter: dir > 0 ? 'none' : 'brightness(.92)' },
         { transform: 'none', filter: 'none' }], d, t, E.inout);
     }
     this.jSetTop(k, instant ? 0 : t + 120);
@@ -1187,6 +1202,7 @@ class Demo {
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
     this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    this.screen.querySelectorAll('[data-sl]').forEach(e => { e._sl = []; e.style.transform = ''; e.style.filter = ''; e.style.opacity = ''; });
     this.screen.querySelectorAll('.ephemeral').forEach(e => e.remove());
     this.idx = -1;
   }
