@@ -764,7 +764,7 @@ class Demo {
         at(h('div', 'abs homebar'), 151, 920, 128, 4));
       jw.append(p); return p;
     };
-    const cta = (label, onclick) => { const b = at(h('div', 'abs btn dark', label), 20, 844); b.setAttribute('role', 'button'); b.onclick = () => { if (!b.classList.contains('off')) { manual(); onclick(); } }; return b; };
+    const cta = (label, onclick) => { const b = at(h('div', 'abs btn dark', label), 20, 824); b.setAttribute('role', 'button'); b.onclick = () => { if (!b.classList.contains('off')) { manual(); onclick(); } }; return b; };
     const icon = k => { const i = img(k); i.style.width = i.style.height = '20px'; return i; };
 
     // drawn keyboard (so you can see what stays visible while typing)
@@ -806,7 +806,7 @@ class Demo {
     const ukbShow = (on, t = 0) => {
       if (on === ukbOpen) return; ukbOpen = on;
       slide(ukb.kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], 380, t, on ? E.out : E.in);
-      slide(ucta, [{ transform: on ? `translateY(${596 - 12 - 56 - 844}px)` : 'none' }], 380, t, E.inout);
+      slide(ucta, [{ transform: on ? `translateY(${596 - 12 - 56 - 824}px)` : 'none' }], 380, t, E.inout);
     };
     // empty → typing → "Checking…" spinner → available (or a hint when it can't be used)
     let checkT = 0, checkTok = 0;
@@ -925,7 +925,7 @@ class Demo {
     // the list scrolls inside the space that is left: above the keyboard when it is open, above the button when not
     let kbOpen = false;
     const fit = () => {
-      const top = 304 - (kbOpen ? 112 : 0), bottom = kbOpen ? 932 - KB_H - 12 : 820;
+      const top = 304 - (kbOpen ? 112 : 0), bottom = kbOpen ? 932 - KB_H - 12 : 800;
       list.style.maxHeight = (bottom - top - (kbOpen ? 0 : 52)) + 'px';
       requestAnimationFrame(() => { mfoot.style.top = (304 + list.offsetHeight + 20) + 'px'; });
     };
@@ -991,7 +991,7 @@ class Demo {
     const lh = at(h('h2', 'jt h c', 'Allow Riders Club to access your location.'), 20, 528);
     const lp = at(h('p', 'jt p c', 'Plan routes and follow directions with your live position on the map.'), 20, 600);
     const lnote = h('div', 'pnote'); lnote.innerHTML = shield; lnote.append('Only while you use the app. Change it any time.');
-    const lcta = cta('Allow Location', () => this.askOS('loc')); lcta.style.top = '824px';
+    const lcta = cta('Allow Location', () => this.askOS('loc'));
     pl.append(map, lh, lp, lnote, lcta);
     this.locAnim = t => {
       const rt = map.querySelector('.rt'), L = rt.getTotalLength();
@@ -1151,7 +1151,8 @@ class Demo {
     g.arc.getAnimations().forEach(a => a.cancel()); g.pB.getAnimations().forEach(a => a.cancel()); g.ok.getAnimations().forEach(a => a.cancel());
     g.items.forEach(i => { i.done.getAnimations().forEach(a => a.cancel()); i.pend.getAnimations().forEach(a => a.cancel());
       // pending marks spin until ticked (a WAAPI loop, so a screen reset can't leave it stopped)
-      i.pend.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 2400, iterations: Infinity }); });
+      i.pend.style.transformOrigin = '50% 50%';
+      i.pend.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 1600, iterations: Infinity, easing: 'linear' }); });
     g.arc.setAttribute('stroke-dashoffset', g.CIRC);
     const ease = x => 1 - Math.pow(1 - x, 2.2);
     const frame = () => {
@@ -1755,12 +1756,12 @@ const BEATS = [
   async tok => { demos.forEach(d => { d.clearName(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeName('studioscale', d.jTypeTok); }); await sleep(3000, tok); },
   async tok => { demos.forEach(d => d.tapHint(215, 556)); await sleep(300, tok); demos.forEach(d => d.jGo(1)); await sleep(900, tok); },
   async tok => { demos.forEach(d => { d.clearMoto(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeMoto('honda nt', 'Honda NT1100', '2024', d.jTypeTok); }); await sleep(4600, tok); },
-  async tok => { demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.jGo(2)); await sleep(2800, tok); },
+  async tok => { demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.jGo(2)); await sleep(2800, tok); },
   async tok => {
-    demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.askOS('loc')); await sleep(1400, tok);
+    demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.askOS('loc')); await sleep(1400, tok);
     demos.forEach(d => d.tapHint(215, 528)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(2600, tok); },
   async tok => {
-    demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.askOS('notif')); await sleep(1400, tok);
+    demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.askOS('notif')); await sleep(1400, tok);
     demos.forEach(d => d.tapHint(283, 532)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(8600, tok); },
   async tok => { await Promise.all(demos.map(d => d.fadeScreen())); },
 ];
