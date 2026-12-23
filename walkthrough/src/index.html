@@ -73,6 +73,7 @@ button{font:inherit;color:inherit}
 .intro p{margin:8px 0 0;font-size:16px;line-height:24px;color:var(--muted)}
 .btn{left:20px;width:390px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:.25px;border:1px solid transparent}
 .btn img{position:static;width:20px;height:20px;display:block}
+.btn .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .btn.dark{background:var(--primary);color:#fff;cursor:pointer}
 .btn.ghost{background:#fff;border-color:var(--primary);color:#12181e}
 .btn.google{background:#fff;border-color:#747775;color:#1f1f1f}
@@ -325,7 +326,8 @@ class Demo {
     C.append(time, icons);
 
     // pagination (3 states, crossfaded)
-    this.pag = [1, 2, 3].map(n => { const s = svg('common/pag' + n, 185, this.pagerTop, 60, 8); s.classList.add('it'); C.append(s); return s; });
+    this.pag = [1, 2, 3].map(n => { const s = svg('common/pag' + n, 185, this.pagerTop, 60, 8); s.classList.add('it');
+      if (this.pagerFlip) s.style.scale = '1 -1'; C.append(s); return s; });
 
     // intro copy
     this.intros = INTRO.map(([t, p]) => {
@@ -339,11 +341,14 @@ class Demo {
     // bottom CTAs
     this.ctas = h('div', 'abs');
     at(this.ctas, 0, 0, 430, 932); this.ctas.style.pointerEvents = 'none';
-    this.cta = at(h('div', 'abs btn dark', 'Get Started'), 20, 776);
+    // slides 1–2: one "Continue" button at the bottom; slide 3: "Get Started" moves up and "Explore as Guest" appears
+    this.lblCont = h('span', 'lbl', 'Continue');
+    this.lblStart = h('span', 'lbl', 'Get Started');
+    this.cta = at(h('div', 'abs btn dark', this.lblCont, this.lblStart), 20, 776);
     this.cta.style.pointerEvents = 'auto';
-    this.cta.onclick = () => { manual(); this.go(3); };
-    const guest = at(h('div', 'abs btn ghost', 'Explore as Guest'), 20, 844);
-    this.ctas.append(this.cta, guest);
+    this.cta.onclick = () => { manual(); this.go(this.idx < 2 ? this.idx + 1 : 3); };
+    this.guest = at(h('div', 'abs btn ghost', 'Explore as Guest'), 20, 844);
+    this.ctas.append(this.cta, this.guest);
     C.append(this.ctas);
 
     // log-in chrome
@@ -390,6 +395,20 @@ class Demo {
     this.idx = -1;
   }
 
+  ctaState(i) { return i < 2 ? { cont: 1, y: 68, guest: 0 } : { cont: 0, y: 0, guest: 1 }; }
+  setCta(i, from) {
+    const a = this.ctaState(i), f = from >= 0 && from < 3 ? this.ctaState(from) : a;
+    const apply = (el, prop, v0, v1, d, delay = 0) => {
+      el.style[prop] = v1;
+      if (v0 !== v1) el.animate({ [prop]: [v0, v1] }, { duration: d * SPEED, delay: delay * SPEED, easing: E.out, fill: 'backwards' });
+    };
+    apply(this.cta, 'translate', `0 ${f.y}px`, `0 ${a.y}px`, 520);
+    apply(this.lblCont, 'opacity', String(f.cont), String(a.cont), 260);
+    apply(this.lblStart, 'opacity', String(1 - f.cont), String(1 - a.cont), 300, 120);
+    apply(this.guest, 'opacity', String(f.guest), String(a.guest), 420, a.guest ? 200 : 0);
+    apply(this.guest, 'translate', `0 ${f.guest ? 0 : 16}px`, `0 ${a.guest ? 0 : 16}px`, 520, a.guest ? 200 : 0);
+  }
+
   fadeScreen() { return an(this.content, [{ opacity: 0 }], 260, 0, E.in).finished.catch(() => {}); }
 
   /* first entry, without a previous slide */
@@ -397,6 +416,7 @@ class Demo {
     an(this.content, [{ opacity: 0 }, { opacity: 1 }], 300);
     this.idx = i; this.setSteps();
     if (i === 3) { this.toLogin(-1); return; }
+    this.setCta(i, -1);
     this.alt.show(i, -1, 1);
     this.textIn(i, 1, 150);
     fadeIn(this.pag[i], 200, 300);
@@ -412,6 +432,7 @@ class Demo {
     this.idx = i; this.setSteps();
     if (i === 3) { this.toLogin(from); return; }
     const dir = i > from ? 1 : -1;
+    this.setCta(i, from);
     this.alt.show(i, from, dir);
     an(this.intros[from], [{ opacity: 0, transform: `translateX(${-dir * 36}px)` }], 280, 0, E.in);
     this.textIn(i, dir, 140);
@@ -428,6 +449,7 @@ class Demo {
 
   toLogin(from) {
     if (from >= 0) {
+      this.setCta(2, from);
       an(this.intros[from], [{ opacity: 0, transform: 'translateY(-12px)' }], 260, 0, E.in);
       fadeOut(this.pag[from], 0, 200);
       an(this.cta, [{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .4 }, { transform: 'scale(1)' }], 260);
@@ -448,7 +470,7 @@ class Demo {
     ], 620, 0, 'ease-in-out');
   }
   tapHint() {
-    const p = 'translate(215px,804px)';
+    const p = `translate(215px,${this.idx < 2 ? 872 : 804}px)`;
     an(this.touch, [
       { opacity: 0, transform: p + ' scale(1.5)' },
       { opacity: 1, transform: p + ' scale(1)', offset: .45 },
@@ -773,7 +795,7 @@ const demos = [
     key: 'c', tag: 'C', name: 'Location pin',
     desc: 'The photo becomes a map pin, and one route runs through all three slides as riders swipe.',
     motion: 'The route scrolls sideways under a fixed point as you swipe. Each pin drops onto it, then the rider pops out of the frame.',
-    visTop: 172, visH: 380, pagerTop: 132, introTop: 592, build: buildC,
+    visTop: 172, visH: 380, pagerTop: 132, pagerFlip: true, introTop: 592, build: buildC,
   }),
   new Demo({
     key: 'd', tag: 'D', name: 'On the map',
@@ -827,7 +849,7 @@ async function loop() {
       demos.forEach(d => { d.reset(); d.enter(0); });
       await sleep(3300, tok);
       for (const k of [1, 2]) {
-        demos.forEach(d => d.swipeHint());
+        demos.forEach(d => d.tapHint());
         await sleep(330, tok);
         demos.forEach(d => d.go(k));
         await sleep(3400, tok);
