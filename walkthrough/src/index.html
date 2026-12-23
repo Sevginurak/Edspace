@@ -66,6 +66,7 @@ button{font:inherit;color:inherit}
 .rider{width:44px;height:44px;border-radius:999px;background:var(--accent-light);border:3px solid #fff;display:grid;place-items:center;font-size:14px;line-height:20px;font-weight:500}
 .photo{border-radius:50%;overflow:hidden}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .ripple{border-radius:999px;border:2px solid var(--info);background:rgba(37,133,244,.12);pointer-events:none}
 .fade{left:0;width:430px;pointer-events:none}
 .intro{left:20px;width:390px;text-align:center}
@@ -271,8 +272,131 @@ function photo(key, x, y, size, border = 0) {
   d.append(img(key));
   return d;
 }
+/* B: the photo is the face of a globe. Turning to the next step rotates the globe like the earth:
+   both photos are mapped onto one sphere side by side, the sphere turns half a revolution, and
+   at rest the mapping relaxes back to the flat photo, so start and end frames match the static design. */
+const GN = 320; // canvas resolution of the globe
+const GLOBE = (() => {
+  const n = GN * GN, lon = new Float32Array(n), lat = new Float32Array(n), fx = new Float32Array(n),
+    fy = new Float32Array(n), zz = new Float32Array(n), inside = new Uint8Array(n);
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+    const k = j * GN + i, x = (i + .5) / GN * 2 - 1, y = (j + .5) / GN * 2 - 1, r2 = x * x + y * y;
+    fx[k] = (x + 1) / 2; fy[k] = (y + 1) / 2;
+    if (r2 > 1.0001) continue;
+    const z = Math.sqrt(Math.max(0, 1 - r2));
+    inside[k] = 1; zz[k] = z; lon[k] = Math.atan2(x, z); lat[k] = Math.asin(Math.max(-1, Math.min(1, y)));
+  }
+  return { lon, lat, fx, fy, zz, inside };
+})();
+const texCache = {};
+function texture(img) {
+  const key = img.src.slice(-64);
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = c.height = GN;
+  const g = c.getContext('2d'), w = img.naturalWidth || GN, hh = img.naturalHeight || GN, m = Math.min(w, hh);
+  g.drawImage(img, (w - m) / 2, (hh - m) / 2, m, m, 0, 0, GN, GN); // object-fit: cover
+  return (texCache[key] = g.getImageData(0, 0, GN, GN).data);
+}
+function globe(ph) { ph.classList.add('globe'); const c = h('canvas'); c.width = c.height = GN; ph.append(c); return ph; }
+function renderGlobe(cv, A, B, p, dir) {
+  const g = cv.getContext('2d'), out = g.createImageData(GN, GN), o = out.data;
+  const { lon, lat, fx, fy, zz, inside } = GLOBE, PI = Math.PI;
+  const k = Math.sin(PI * p), phi = dir * PI * p; // k: how far the flat photo has curled onto the sphere
+  for (let q = 0, n = GN * GN; q < n; q++) {
+    if (!inside[q]) continue;
+    const wl = lon[q] + phi; // world longitude now facing this pixel
+    let src, su;
+    if (dir > 0 ? wl < PI / 2 : wl > -PI / 2) { src = A; su = wl / PI + .5; }
+    else { src = B; su = (wl - dir * PI) / PI + .5; }
+    const u = fx[q] + (su - fx[q]) * k, v = fy[q] + (lat[q] / PI + .5 - fy[q]) * k;
+    const ix = Math.min(GN - 1, Math.max(0, u * GN | 0)), iy = Math.min(GN - 1, Math.max(0, v * GN | 0));
+    const t = (iy * GN + ix) * 4, z = zz[q];
+    const shade = 1 - k * .5 * Math.pow(1 - z, 1.6); // darker toward the limb
+    const glow = k * 38 * Math.max(0, 1 - Math.hypot(fx[q] - .34, fy[q] - .3) * 3.2); // soft highlight
+    const d = q * 4;
+    o[d] = src[t] * shade + glow; o[d + 1] = src[t + 1] * shade + glow; o[d + 2] = src[t + 2] * shade + glow; o[d + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+}
+function turnGlobe(fromPh, toPh, dir, d = 1100) {
+  show(toPh);
+  const cv = toPh.querySelector('canvas'), A = texture(fromPh.querySelector('img')), B = texture(toPh.querySelector('img'));
+  const drv = cv.animate([{ opacity: 1 }, { opacity: 1 }], { duration: d * SPEED, fill: 'backwards' });
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let last = -1;
+  const frame = () => {
+    if (drv.playState === 'idle' || drv.playState === 'finished') return;
+    const p = ease(Math.min(1, (drv.currentTime || 0) / (d * SPEED)));
+    if (p !== last) { renderGlobe(cv, A, B, p, dir); last = p; }
+    requestAnimationFrame(frame);
+  };
+  renderGlobe(cv, A, B, 0, dir);
+  requestAnimationFrame(frame);
+}
+
 function iris(el, origin, delay = 0, d = 800) {
   return an(el, [{ opacity: 1, clipPath: `circle(0% at ${origin})` }, { opacity: 1, clipPath: `circle(145% at ${origin})` }], d, delay, E.inout);
+}
+
+/* pagination arc: 3 chips along a shallow arc (Figma: 60×8, active chip 24 wide, dots 6, gaps 12).
+   Each chip is a dash on the same arc; switching steps animates each chip's ends separately,
+   so the active chip stretches toward the next one and hands its colour over like a liquid. */
+class Pager {
+  constructor(x, y, flip) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = this.el = document.createElementNS(NS, 'svg');
+    el.setAttribute('viewBox', '0 0 60 8'); el.setAttribute('width', 60); el.setAttribute('height', 8);
+    el.setAttribute('overflow', 'visible'); el.classList.add('abs');
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', width: '60px', height: '8px', opacity: 0 });
+    if (flip) el.style.scale = '1 -1';
+    // circle through the chip centres: centre (30,-194.8), r 199.8
+    const yAt = X => -194.8 + Math.sqrt(199.8 ** 2 - (X - 30) ** 2);
+    const d = `M0 ${yAt(0).toFixed(2)} A199.8 199.8 0 0 0 60 ${yAt(60).toFixed(2)}`;
+    this.chips = [0, 1, 2].map(() => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', 'none');
+      p.setAttribute('stroke-width', 6); p.setAttribute('stroke-linecap', 'round');
+      el.append(p); return p;
+    });
+    this.L = this.chips[0].getTotalLength() || 60.1;
+    this.state = null;
+  }
+  // [start, end] of each chip's centre line (caps add 3 on each side), in x along the arc
+  layout(k) {
+    let x = 0;
+    return [0, 1, 2].map(i => { const w = i === k ? 24 : 6; const r = [x + 3, x + w - 3]; x += w + 12; return r; });
+  }
+  paint(p, a, b, c) {
+    const f = this.L / 60, len = Math.max(.01, (b - a) * f);
+    return { strokeDasharray: `${len} ${this.L * 2}`, strokeDashoffset: `${-a * f}`, stroke: c };
+  }
+  set(k, from, delay = 0) {
+    const to = this.layout(k);
+    const OFF = [230, 234, 239], ON = [177, 207, 241]; // #E6EAEF, #B1CFF1
+    const mix = t => `rgb(${OFF.map((v, n) => Math.round(v + (ON[n] - v) * t)).join(',')})`;
+    if (from < 0 || from === k || from > 2) {
+      fadeIn(this.el, delay, 320);
+      this.chips.forEach((p, i) => { const s = this.paint(p, ...to[i], mix(i === k ? 1 : 0)); an(p, [s, s], 1); });
+      return;
+    }
+    const fr = this.layout(from);
+    show(this.el);
+    const ease = t => 1 - Math.pow(1 - t, 3), inout = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const lag = .28; // the trailing end follows the leading end
+    this.chips.forEach((p, i) => {
+      const kf = [];
+      for (let n = 0; n <= 30; n++) {
+        const t = n / 30;
+        const lead = inout(Math.min(1, t / (1 - lag))), trail = inout(Math.max(0, (t - lag) / (1 - lag)));
+        // the next chip stretches out first, the current one draws back after it, so they flow into each other
+        const tt = i === k ? lead : i === from ? trail : inout(t);
+        const a = fr[i][0] + (to[i][0] - fr[i][0]) * tt, b = fr[i][1] + (to[i][1] - fr[i][1]) * tt;
+        const c0 = i === from ? 1 : 0, c1 = i === k ? 1 : 0;
+        kf.push(this.paint(p, a, b, mix(c0 + (c1 - c0) * ease(i === k ? lead : trail))));
+      }
+      an(p, kf, 640, delay, 'linear');
+    });
+  }
 }
 
 /* ================= shared phone shell ================= */
@@ -326,8 +450,9 @@ class Demo {
     C.append(time, icons);
 
     // pagination (3 states, crossfaded)
-    this.pag = [1, 2, 3].map(n => { const s = svg('common/pag' + n, 185, this.pagerTop, 60, 8); s.classList.add('it');
-      if (this.pagerFlip) s.style.scale = '1 -1'; C.append(s); return s; });
+    // pagination: one live arc whose chips stretch and slide into each other
+    this.pager = new Pager(185, this.pagerTop, this.pagerFlip);
+    C.append(this.pager.el);
 
     // intro copy
     this.intros = INTRO.map(([t, p]) => {
@@ -419,7 +544,7 @@ class Demo {
     this.setCta(i, -1);
     this.alt.show(i, -1, 1);
     this.textIn(i, 1, 150);
-    fadeIn(this.pag[i], 200, 300);
+    this.pager.set(i, -1, 200);
   }
 
   async go(i) {
@@ -436,8 +561,7 @@ class Demo {
     this.alt.show(i, from, dir);
     an(this.intros[from], [{ opacity: 0, transform: `translateX(${-dir * 36}px)` }], 280, 0, E.in);
     this.textIn(i, dir, 140);
-    fadeOut(this.pag[from], 0, 220);
-    fadeIn(this.pag[i], 120, 320);
+    this.pager.set(i, from, 60);
   }
 
   textIn(i, dir, t0) {
@@ -451,7 +575,7 @@ class Demo {
     if (from >= 0) {
       this.setCta(2, from);
       an(this.intros[from], [{ opacity: 0, transform: 'translateY(-12px)' }], 260, 0, E.in);
-      fadeOut(this.pag[from], 0, 200);
+      fadeOut(this.pager.el, 0, 200);
       an(this.cta, [{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .4 }, { transform: 'scale(1)' }], 260);
     }
     an(this.ctas, [{ opacity: 0, transform: 'translateY(30px)' }], 300, 60, E.in);
@@ -492,15 +616,15 @@ function buildB(dm) {
 
   { // Record
     const l = layer();
-    const ph = photo('common/photo-record', 73, 28, 284);
+    const ph = globe(photo('common/photo-record', 73, 28, 284));
     const r = svg('b/route-record', 0, 0, 430, 340);
     const [tr, arc, dot] = paths(r); tr.remove(); dot.style.opacity = 0;
     const flag = marker('common/flag', 336.04, 224.05, { blue: true });
     const pl = pill('route', '128 km', 62.6, 34.61);
     l.append(ph, r, flag, pl);
     prep(arc);
-    slides.push({ l, ph, out: [r, flag, pl], enter(t) {
-      iris(ph, '7.6% 88%', t, 820);
+    slides.push({ l, ph, out: [r, flag, pl], enter(t, turned) {
+      if (!turned) iris(ph, '7.6% 88%', t, 820);
       pop(dot, t + 120);
       draw(arc, t + 220, 1200);
       whenReached(flag, arc, t + 220, 1200);
@@ -509,7 +633,7 @@ function buildB(dm) {
   }
   { // Plan
     const l = layer();
-    const ph = photo('common/photo-plan', 73, 28, 284);
+    const ph = globe(photo('common/photo-plan', 73, 28, 284));
     const r = svg('b/route-plan', 0, 0, 430, 340);
     const [tr, dashed, dot] = paths(r); tr.remove(); dot.style.opacity = 0;
     const fuel = marker('common/fuel', 42.8, 87.31);
@@ -517,8 +641,8 @@ function buildB(dm) {
     const flag = marker('common/flag', 336.04, 224.05, { blue: true });
     l.append(ph, r, fuel, coffee, flag);
     const ds = splitDashes(dashed, 82.3, 262.9);
-    slides.push({ l, ph, out: [r, fuel, coffee, flag], enter(t) {
-      iris(ph, '9.3% 82.6%', t, 820);
+    slides.push({ l, ph, out: [r, fuel, coffee, flag], enter(t, turned) {
+      if (!turned) iris(ph, '9.3% 82.6%', t, 820);
       pop(dot, t + 120);
       const d = 1200;
       dashesIn(ds, t + 220, d);
@@ -527,15 +651,15 @@ function buildB(dm) {
   }
   { // Together
     const l = layer();
-    const ph = photo('common/photo-together', 73, 28, 284);
+    const ph = globe(photo('common/photo-together', 73, 28, 284));
     const r = svg('b/route-together', 0, 0, 430, 340);
     const [tr, left, right] = paths(r); tr.remove();
     prep(left); prep(right);
     const pin = marker('common/map-pin', 189, -18, { blue: true, size: 52, isz: 23 });
     const dk = rider('DK', 38.93, 198.06), ma = rider('MA', 47.4, 76.98), ey = rider('EY', 343.2, 208.69);
     l.append(ph, r, pin, dk, ma, ey);
-    slides.push({ l, ph, pin, out: [r, pin, dk, ma, ey], enter(t) {
-      iris(ph, '50% 0%', t, 820);
+    slides.push({ l, ph, pin, out: [r, pin, dk, ma, ey], enter(t, turned) {
+      if (!turned) iris(ph, '50% 0%', t, 820);
       pop(dk, t + 120); pop(ey, t + 200);
       draw(left, t + 300, 1000); draw(right, t + 300, 1000, true);
       whenReached(ma, left, t + 300, 1000);
@@ -545,7 +669,7 @@ function buildB(dm) {
   }
   const login = (() => {
     const l = layer();
-    const ph = photo('common/logo', 73, 28, 284);
+    const ph = globe(photo('common/logo', 73, 28, 284));
     const r = svg('b/route-login', 0, 0, 430, 340);
     const [ring] = paths(r); prep(ring);
     const nav = marker('common/navigation', 72.61, 256.4, { blue: true });
@@ -565,14 +689,14 @@ function buildB(dm) {
       const s = slides[i];
       s.l.style.zIndex = ++z;
       s.out.forEach(show);
-      if (from >= 0) leave(from);
-      s.enter(from >= 0 ? 120 : 0);
+      if (from >= 0) { leave(from); turnGlobe(slides[from].ph, s.ph, dir); }
+      s.enter(from >= 0 ? 120 : 0, from >= 0);
     },
     toLogin(from) {
       an(V, [{ transform: 'translateY(-28px)' }], 760, 0, E.inout);
       login.l.style.zIndex = ++z;
-      if (from >= 0) leave(from, from === 2);
-      iris(login.ph, '50% 50%', 120, 820);
+      if (from >= 0) { leave(from, from === 2); turnGlobe(slides[from].ph, login.ph, 1); }
+      else iris(login.ph, '50% 50%', 120, 820);
       draw(login.ring, 320, 1300);
       if (from === 2) show(login.pin); else drop(login.pin, 300, -30);
       whenReached(login.coffee, login.ring, 320, 1300);
