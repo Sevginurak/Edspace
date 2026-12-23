@@ -146,7 +146,6 @@ button{font:inherit;color:inherit}
 .jcheck div+div{border-top:1px solid #e6eaef}
 .jcheck .ic{position:relative;width:20px;height:20px;flex:none}
 .jcheck .ic img{position:absolute !important;inset:0}
-.jcheck .pend{animation:spin 2.4s linear infinite}
 .jtop .skip{position:absolute;right:16px;left:auto;top:12px;pointer-events:auto;cursor:pointer}
 .pmap{position:absolute;left:35px;top:140px;width:360px;height:360px}
 .pmap .stop{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#6a97ca;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(6,10,14,.2)}
@@ -1089,7 +1088,7 @@ class Demo {
   }
   runGarage(t) {
     const g = this.garage, D = 3600;
-    g.items[1].label.textContent = this.moto.model + ' added';
+    g.items[1].label.textContent = (this.moto.model || 'Honda NT1100') + ' added';
     const drv = this.jpages[4].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
     const marks = [.3, .66, 1];
     let last = -1, doneFlag = false, ticked = [false, false, false];
@@ -1111,7 +1110,9 @@ class Demo {
     // reset to 0
     g.gh.textContent = 'Getting your garage ready...'; g.gp.textContent = '0% done. This takes a few seconds.';
     g.arc.getAnimations().forEach(a => a.cancel()); g.pB.getAnimations().forEach(a => a.cancel()); g.ok.getAnimations().forEach(a => a.cancel());
-    g.items.forEach(i => { i.done.getAnimations().forEach(a => a.cancel()); i.pend.getAnimations().forEach(a => a.cancel()); });
+    g.items.forEach(i => { i.done.getAnimations().forEach(a => a.cancel()); i.pend.getAnimations().forEach(a => a.cancel());
+      // pending marks spin until ticked (a WAAPI loop, so a screen reset can't leave it stopped)
+      i.pend.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 2400, iterations: Infinity }); });
     g.arc.setAttribute('stroke-dashoffset', g.CIRC);
     const ease = x => 1 - Math.pow(1 - x, 2.2);
     const frame = () => {
