@@ -846,11 +846,23 @@ class Demo {
         }), all));
         r.append(h('span', 't', m), h('span', 's', t), h('span', 'radio'), yrs);
         // keep focus on pointerdown so the keyboard doesn't close (and move the list) before the tap lands
-        r.addEventListener('pointerdown', e => { if (!e.target.closest('.chip,.all,.mphoto')) e.preventDefault(); });
-        r.onclick = () => {
+        // (mousedown, not pointerdown: cancelling pointerdown swallows the tap in Safari)
+        r.addEventListener('mousedown', e => { if (!e.target.closest('.chip,.all,.mphoto')) e.preventDefault(); });
+        // select on release, so a tap counts even if the browser drops the click
+        let px = null, py = 0;
+        r.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
+        r.addEventListener('pointercancel', () => { px = null; });
+        const pick = () => {
           if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); openYears(m); }
           kbShow(false); mi.blur();
         };
+        r.addEventListener('pointerup', e => {
+          if (px == null || e.target.closest('.chip,.all,.mphoto')) { px = null; return; }
+          const moved = Math.hypot(e.clientX - px, e.clientY - py); px = null;
+          if (moved < 10) pick();
+        });
+        r.pick = pick;
+        r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
         list.append(r);
       });
       const shown = hits.some(([m]) => m === this.moto.model);
@@ -900,7 +912,7 @@ class Demo {
     mi.addEventListener('blur', () => kbShow(false));
     mi.addEventListener('input', render);
     mi.addEventListener('keydown', e => { if (e.key === 'Enter') mi.blur(); });
-    clr.addEventListener('pointerdown', e => e.preventDefault());
+    clr.addEventListener('mousedown', e => e.preventDefault());
     clr.onclick = e => { e.preventDefault(); mi.value = ''; render(); mi.focus(); };
     // autoplay helper: tap the field, type on the keyboard, pick the model and year
     this.typeMoto = async (text, model, year, tok) => {
@@ -909,7 +921,7 @@ class Demo {
       kbShow(true); await wait(600);
       for (const ch of text) { if (!ok()) return; const k = this.kbKeys[ch]; if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120 * SPEED); } typeCh(ch); await wait(160); }
       await wait(700); if (!ok()) return;
-      const row = list.querySelector(`[data-model="${model}"]`); if (row) row.click();
+      const row = list.querySelector(`[data-model="${model}"]`); if (row) row.pick();
       await wait(700); if (!ok()) return;
       const chip = [...list.querySelectorAll('.jrow.sel .chip')].find(c => c.textContent === year); if (chip) chip.click();
     };
