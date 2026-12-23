@@ -114,7 +114,7 @@ button{font:inherit;color:inherit}
 .jrow .radio{position:absolute;right:16px;top:30px;width:20px;height:20px;border-radius:99px;border:1.5px solid #aab4c0;background:#fff;transition:border .2s}
 .jrow.sel .radio{border:2px solid #b1cff1}
 .jrow.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:99px;background:#6a97ca}
-.years{overflow:hidden;height:0;transition:height .35s cubic-bezier(.22,1,.36,1)}
+.years{overflow:hidden;height:0}
 .jrow.sel .years{height:80px}
 .years .lab{display:block;font-size:14px;line-height:20px;font-weight:500;margin:16px 0 12px}
 .years .chips{display:flex;gap:8px}
@@ -766,6 +766,14 @@ class Demo {
     manualBtn.onclick = () => this.toast('Manual entry opens here');
     mfoot.append('Not listed? ', manualBtn);
     const mcta = cta('Add Motorcycle', () => this.jGo(2));
+    const openYears = m => {
+      const r = list.querySelector(`[data-model="${m}"]`); if (!r) return;
+      const y = r.querySelector('.years');
+      an(y, [{ height: '0px', opacity: 0 }, { height: '80px', opacity: 1 }], 360, 0, E.out);
+      an(r.querySelector('.radio'), [{ transform: 'scale(.6)' }, { transform: 'none' }], 300, 0, E.spring);
+      setTimeout(() => { const lt = list.getBoundingClientRect(), rt = r.getBoundingClientRect();
+        if (rt.bottom > lt.bottom) list.scrollBy({ top: rt.bottom - lt.bottom + 8, behavior: 'smooth' }); }, 420 * SPEED);
+    };
     const render = () => {
       const q = mi.value.trim().toLowerCase();
       clr.style.visibility = q ? 'visible' : 'hidden';
@@ -784,7 +792,12 @@ class Demo {
           return c;
         })));
         r.append(h('span', 't', m), h('span', 's', t), h('span', 'radio'), yrs);
-        r.onclick = () => { kbShow(false); mi.blur(); if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); } };
+        // keep focus on pointerdown so the keyboard doesn't close (and move the list) before the tap lands
+        r.addEventListener('pointerdown', e => { if (!e.target.closest('.chip')) e.preventDefault(); });
+        r.onclick = () => {
+          if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); openYears(m); }
+          kbShow(false); mi.blur();
+        };
         list.append(r);
       });
       const shown = hits.some(([m]) => m === this.moto.model);
