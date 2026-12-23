@@ -26,11 +26,14 @@ def b64(data: bytes) -> str:
 
 
 def main() -> None:
+    src = (ROOT / "src" / "index.html").read_text()
     uris, svgs = {}, {}
     for path in sorted(ASSETS.rglob("*")):
         if path.suffix not in MIME:
             continue
         key = path.relative_to(ASSETS).with_suffix("").as_posix()
+        if key.startswith("j/") and f"'{key}'" not in src:
+            continue  # journey assets are bundled only once a screen uses them
         data = path.read_bytes()
         uris[key] = f"data:{MIME[path.suffix]};base64,{b64(data)}"
         if path.suffix == ".svg":

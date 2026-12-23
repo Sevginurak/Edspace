@@ -65,6 +65,53 @@ button{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sheet .fine{position:absolute;left:24px;top:432px;width:382px;margin:0;font-size:13px;line-height:19px;color:var(--muted)}
 .sheet .homebar{top:612px}
+.jw{left:0;top:0;width:430px;height:932px;pointer-events:none}
+.jpage{position:absolute;left:0;top:0;width:430px;height:932px;background:#fff;transform:translateX(100%);box-shadow:-12px 0 30px rgba(6,10,14,0)}
+.jpage .time{position:absolute}
+.jtop{position:absolute;left:0;top:52px;width:430px;height:56px;opacity:0;z-index:100}
+.jtop .back{left:16px;top:8px;opacity:1;pointer-events:auto}
+.jpager{position:absolute;left:0;right:0;top:24px;height:8px;pointer-events:none;display:flex;justify-content:center;gap:6px}
+.jpager i{display:block;width:8px;height:8px;border-radius:9px;background:#e6eaef;transition:width .5s cubic-bezier(.65,0,.35,1),background .5s}
+.jpager i.on{width:32px;background:#b1cff1}
+.jpager i.done{background:#b1cff1}
+.jt{position:absolute;left:20px;width:390px;text-align:center;margin:0}
+.jt.h{font-size:24px;line-height:32px;font-weight:600;color:var(--ink)}
+.jt.p{font-size:16px;line-height:24px;color:var(--muted)}
+.field{position:absolute;left:20px;width:390px;height:56px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;display:flex;align-items:center;gap:8px;padding:0 20px}
+.field.focus{border:2px solid #6a97ca;box-shadow:0 0 0 4px #dcecfe;padding:0 19px}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;line-height:24px;color:var(--ink);padding:0;user-select:text;-webkit-user-select:text;cursor:text}
+.field img,.jlist img,.jcheck img{position:static !important}
+.field .clr{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.helper{position:absolute;left:20px;width:390px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;line-height:16px;color:#00813a}
+.helper.bad{color:#c2410c}
+.btn.dark.off{background:#c5ccd3;cursor:default}
+.jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #d5dbe3;border-radius:16px;overflow:hidden;background:#fff}
+.jrow{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;padding:16px;cursor:pointer;color:var(--ink);position:relative}
+.jrow+.jrow{border-top:1px solid #e6eaef}
+.jrow .t{display:block;font-size:16px;line-height:24px}
+.jrow .s{display:block;font-size:14px;line-height:20px;color:var(--muted)}
+.jrow .radio{position:absolute;right:16px;top:30px;width:20px;height:20px;border-radius:99px;border:1.5px solid #aab4c0;background:#fff;transition:border .2s}
+.jrow.sel .radio{border:2px solid #b1cff1}
+.jrow.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:99px;background:#6a97ca}
+.years{overflow:hidden;height:0;transition:height .35s cubic-bezier(.22,1,.36,1)}
+.jrow.sel .years{height:80px}
+.years .lab{display:block;font-size:14px;line-height:20px;font-weight:500;margin:16px 0 12px}
+.years .chips{display:flex;gap:8px}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font:inherit;font-size:14px;line-height:20px;color:var(--ink);cursor:pointer}
+.chip.on{background:#6a97ca;border-color:#6a97ca;color:#fff}
+.jnone{padding:20px 16px;font-size:14px;color:var(--muted);text-align:center}
+.jfoot{position:absolute;left:20px;width:390px;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
+.jfoot button{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.ring{position:absolute;left:55px;top:167px;width:320px;height:320px}
+.ringph{position:absolute;left:75px;top:187px;width:280px;height:280px;border-radius:50%;overflow:hidden}
+.ringph img{position:absolute;inset:0;width:100%;height:100%}
+.ringph .ok{position:absolute;inset:102px auto auto 102px;width:76px;height:76px;opacity:0}
+.jcheck{position:absolute;left:20px;top:615px;width:390px;border:1px solid #e6eaef;border-radius:16px;background:#fff}
+.jcheck div{height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:16px;line-height:24px}
+.jcheck div+div{border-top:1px solid #e6eaef}
+.jcheck .ic{position:relative;width:20px;height:20px;flex:none}
+.jcheck .ic img{position:absolute !important;inset:0}
+.jcheck .pend{animation:spin 2.4s linear infinite}
 .toast{position:absolute;left:50%;top:116px;translate:-50% 0;padding:10px 16px;border-radius:999px;background:rgba(16,31,48,.92);color:#fff;
   font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
 /* prototype mode: one phone at a time, sized to the window */
@@ -451,8 +498,8 @@ const INTRO = [
   ['Ride together', 'Invite your friends, meet at the meeting point and hit the road together.'],
 ];
 // steps 0–3 are the walkthrough and log in; journeys after log in are added from 4 on (G = Google sign-in)
-const STEP_NAMES = ['Record', 'Plan', 'Together', 'Log in', 'Google'];
-const G = 4;
+const STEP_NAMES = ['Record', 'Plan', 'Together', 'Log in', 'Google', 'Sign up'];
+const G = 4, J = 5; // J: the sign-up journey after Google (Username → Motorcycle → Garage)
 
 class Demo {
   constructor(cfg) { Object.assign(this, cfg); this.idx = -1; }
@@ -554,6 +601,7 @@ class Demo {
     });
     this.loginOpts[0].onclick = () => { manual(); this.go(G); };
     this.buildGoogle(C);
+    this.buildJourney(C);
     this.toastEl = h('div', 'toast');
     this.screen.append(this.toastEl);
     C.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
@@ -617,8 +665,193 @@ class Demo {
     b.classList.add('busy');
     await new Promise(r => setTimeout(r, 1000 * SPEED));
     if (tok !== this.pickTok || this.idx !== G) return;
-    this.closeSheet(); this.idx = 3; this.setSteps();
-    this.toast('Signed in as ' + b.querySelector('.nm').textContent);
+    this.closeSheet(); this.idx = J; this.setSteps();
+    this.jGo(0, { t: 180 });
+  }
+
+
+  /* ================= sign-up journey after Google (shared by every alternative) ================= */
+  buildJourney(C) {
+    const jw = this.jw = h('div', 'abs jw');
+    const page = () => {
+      const p = h('div', 'jpage');
+      p.append(at(h('div', 'abs time', '9:41'), 24, 16),
+        at(h('div', 'abs sicons', img('common/signal', 18, 12), img('common/wifi', 16, 12), img('common/battery', 27, 13)), 279, 22),
+        at(h('div', 'abs homebar'), 151, 920, 128, 4));
+      jw.append(p); return p;
+    };
+    const cta = (label, onclick) => { const b = at(h('div', 'abs btn dark', label), 20, 844); b.setAttribute('role', 'button'); b.onclick = () => { if (!b.classList.contains('off')) { manual(); onclick(); } }; return b; };
+    const icon = k => { const i = img(k); i.style.width = i.style.height = '20px'; return i; };
+
+    // --- 1. Username
+    const pu = page();
+    const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
+    const up = at(h('p', 'jt p', 'The other riders will see you with this name.'), 20, 184);
+    const uf = at(h('label', 'field'), 20, 240);
+    const ui = h('input'); ui.value = 'studioscale'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
+    uf.append(ui);
+    const uhelp = at(h('div', 'helper'), 20, 304);
+    const ucta = cta('Continue', () => this.jGo(1));
+    const checkName = () => {
+      const v = ui.value.trim(), ok = /^[a-z0-9._]{3,}$/i.test(v);
+      uhelp.className = 'abs helper' + (ok ? '' : ' bad');
+      uhelp.replaceChildren(...(ok ? [img('j/icon-check-circle-success', 16, 16), 'Username is available.'] : [v ? 'Use at least 3 letters, numbers, dots or underscores.' : 'Pick a username.']));
+      uhelp.querySelectorAll('img').forEach(i => i.style.position = 'static');
+      ucta.classList.toggle('off', !ok);
+    };
+    ui.addEventListener('input', checkName);
+    ui.addEventListener('focus', () => uf.classList.add('focus')); ui.addEventListener('blur', () => uf.classList.remove('focus'));
+    checkName();
+    pu.append(uh, up, uf, uhelp, ucta);
+
+    // --- 2. Motorcycle
+    const pm = page();
+    const mh = at(h('h2', 'jt h', 'Add your motorcycle'), 20, 144);
+    const mp = at(h('p', 'jt p', 'Type a make or model and we’ll find it.'), 20, 184);
+    const mf = at(h('label', 'field focus'), 20, 232); mf.style.height = '48px';
+    const mi = h('input'); mi.value = 'honda nt'; mi.setAttribute('aria-label', 'Search motorcycles'); mi.autocomplete = 'off'; mi.spellcheck = false;
+    const clr = h('button', 'clr', icon('j/icon-clear')); clr.type = 'button'; clr.setAttribute('aria-label', 'Clear search');
+    mf.append(icon('j/icon-search'), mi, clr);
+    const MODELS = [['Honda NT1100', 'Touring'], ['Honda NT700V Deauville', 'Touring'], ['Honda NT650V Deauville', 'Touring'],
+      ['Honda Africa Twin', 'Adventure'], ['Honda NC750X', 'Adventure'], ['Yamaha Tracer 9 GT', 'Sport touring'], ['BMW R 1300 GS', 'Adventure']];
+    const YEARS = ['2026', '2025', '2024', '2023', '2022'];
+    this.moto = { model: 'Honda NT1100', year: '2024' };
+    const list = h('div', 'jlist');
+    const mfoot = h('p', 'jfoot'); const manualBtn = h('button', null, 'Enter Manually'); manualBtn.type = 'button';
+    manualBtn.onclick = () => this.toast('Manual entry opens here');
+    mfoot.append('Not listed? ', manualBtn);
+    const mcta = cta('Add Motorcycle', () => this.jGo(2));
+    const render = () => {
+      const q = mi.value.trim().toLowerCase();
+      const hits = MODELS.filter(([m]) => !q || m.toLowerCase().includes(q)).slice(0, 4);
+      list.replaceChildren();
+      if (!hits.length) list.append(h('div', 'jnone', 'No motorcycles match “' + mi.value.trim() + '”.'));
+      hits.forEach(([m, t]) => {
+        const r = h('div', 'jrow' + (this.moto.model === m ? ' sel' : ''));
+        r.setAttribute('role', 'radio'); r.setAttribute('aria-checked', this.moto.model === m); r.tabIndex = 0;
+        const yrs = h('div', 'years', h('span', 'lab', 'Choose a year'), h('div', 'chips', ...YEARS.map(y => {
+          const c = h('button', 'chip' + (this.moto.model === m && this.moto.year === y ? ' on' : ''), y); c.type = 'button';
+          c.onclick = e => { e.stopPropagation(); this.moto = { model: m, year: y }; render(); };
+          return c;
+        })));
+        r.append(h('span', 't', m), h('span', 's', t), h('span', 'radio'), yrs);
+        r.onclick = () => { if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); } };
+        list.append(r);
+      });
+      const shown = hits.some(([m]) => m === this.moto.model);
+      mcta.classList.toggle('off', !(shown && this.moto.year));
+      requestAnimationFrame(() => { mfoot.style.top = (304 + list.offsetHeight + 24) + 'px'; });
+      mfoot.style.top = (304 + Math.max(60, hits.length * 77 + (shown ? 80 : 0)) + 24) + 'px';
+    };
+    mi.addEventListener('input', render);
+    clr.onclick = e => { e.preventDefault(); mi.value = ''; render(); mi.focus(); };
+    mi.addEventListener('focus', () => mf.classList.add('focus')); mi.addEventListener('blur', () => mf.classList.remove('focus'));
+    render();
+    pm.append(mh, mp, mf, list, mfoot, mcta);
+
+    // --- 3. Garage: one screen, progress runs 0 → 100, then welcome
+    const pg = page();
+    const NS = 'http://www.w3.org/2000/svg', R = 155.2, CIRC = 2 * Math.PI * R;
+    const ring = document.createElementNS(NS, 'svg'); ring.setAttribute('viewBox', '0 0 320 320'); ring.classList.add('ring'); ring.setAttribute('aria-hidden', 'true');
+    const circ = (stroke) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 160); c.setAttribute('cy', 160); c.setAttribute('r', R);
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', 9.6); ring.append(c); return c; };
+    circ('#e6eaef');
+    const arc = circ('#b1cff1'); arc.setAttribute('stroke-dasharray', CIRC); arc.setAttribute('stroke-dashoffset', CIRC);
+    arc.setAttribute('transform', 'rotate(-90 160 160)');
+    const ph = h('div', 'ringph');
+    const pA = img('j/moto-ring'), pB = img('j/moto-ring-green'); pB.style.opacity = 0;
+    const ok = img('j/icon-check-big', 76, 76); ok.className = 'ok';
+    ph.append(pA, pB, ok);
+    const gh = at(h('h2', 'jt h', 'Getting your garage ready...'), 20, 520);
+    const gp = at(h('p', 'jt p', '0% done. This takes a few seconds.'), 20, 559);
+    const items = ['Account created', 'Honda NT1100 added', 'Ride options'].map(t => {
+      const ic = h('span', 'ic'); const done = img('j/icon-circle-check'), pend = img('j/icon-circle-dashed');
+      pend.className = 'pend'; done.style.opacity = 0; ic.append(pend, done);
+      const label = h('span', null, t); return { row: h('div', null, ic, label), done, pend, label };
+    });
+    const check = h('div', 'jcheck', ...items.map(i => i.row));
+    pg.append(ring, ph, gh, gp, check);
+    pg.setAttribute('aria-live', 'polite');
+    this.garage = { arc, CIRC, pA, pB, ok, gh, gp, items };
+
+    // shared top bar: back + 2-step pager (morphs between Username and Motorcycle)
+    const top = this.jtop = h('div', 'jtop');
+    const back = h('div', 'abs back', img('common/back', 16, 16)); back.setAttribute('role', 'button'); back.setAttribute('aria-label', 'Back');
+    back.onclick = () => { manual(); this.jBack(); };
+    this.jdots = [h('i', 'on'), h('i')];
+    top.append(back, h('div', 'jpager', ...this.jdots));
+    jw.append(top);
+    this.jpages = [pu, pm, pg];
+    this.jIdx = -1;
+    C.append(jw);
+  }
+  jSetTop(k, t = 0) {
+    const vis = k >= 0 && k < 2 ? 1 : 0;
+    this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 1)); d.classList.toggle('done', n < Math.min(k, 1)); });
+    an(this.jtop, [{ opacity: vis }], 260, t, E.out);
+    this.jtop.style.pointerEvents = vis ? 'auto' : 'none';
+  }
+  // push (dir 1) or pop (dir -1) between journey pages; k = -1 leaves the journey
+  jGo(k, { instant = false, t = 0 } = {}) {
+    const from = this.jIdx; if (k === from) return;
+    const dir = k > from ? 1 : -1, d = instant ? 1 : 520;
+    this.jIdx = k;
+    this.jw.style.pointerEvents = k >= 0 ? 'auto' : 'none';
+    if (from >= 0) an(this.jpages[from], [{ transform: dir > 0 ? 'translateX(-28%)' : 'translateX(100%)', filter: dir > 0 ? 'brightness(.92)' : 'none' }], d, t, E.inout);
+    if (k >= 0) {
+      // a pushed page slides in on top; a popped-to page waits underneath the one sliding away
+      if (dir > 0) this.jpages[k].style.zIndex = this.jz = (this.jz || 1) + 1;
+      else this.jpages[k].style.zIndex = (this.jz || 2) - 1;
+      an(this.jpages[k], [{ transform: dir > 0 ? 'translateX(100%)' : 'translateX(-28%)', filter: dir > 0 ? 'none' : 'brightness(.92)' },
+        { transform: 'none', filter: 'none' }], d, t, E.inout);
+    }
+    this.jSetTop(k, instant ? 0 : t + 120);
+    if (k === 2) this.runGarage(instant ? 0 : t + 420);
+  }
+  jBack() {
+    if (this.jIdx === 2) return; // the garage screen has no back
+    if (this.jIdx > 0) this.jGo(this.jIdx - 1);
+    else { this.jGo(-1); this.idx = 3; this.setSteps(); }
+  }
+  runGarage(t) {
+    const g = this.garage, D = 3600;
+    g.items[1].label.textContent = this.moto.model + ' added';
+    const drv = this.jpages[2].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
+    const marks = [.3, .66, 1];
+    let last = -1, doneFlag = false, ticked = [false, false, false];
+    const tick = n => { ticked[n] = true; const it = g.items[n];
+      an(it.done, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], 420, 0, E.spring);
+      an(it.pend, [{ opacity: 0 }], 160, 0, E.in); };
+    const finish = () => {
+      doneFlag = true;
+      an(g.arc, [{ stroke: '#b1cff1' }, { stroke: '#b9f8cf' }], 600, 0, E.out);
+      an(g.pB, [{ opacity: 0 }, { opacity: 1 }], 600, 0, E.out);
+      an(g.ok, [{ opacity: 0, transform: 'scale(.3) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 640, 160, E.spring);
+      an(g.gh, [{ opacity: 0, transform: 'translateY(-6px)' }], 180, 0, E.in).finished.then(() => {
+        g.gh.textContent = 'Welcome to Riders Club!'; g.gp.textContent = '100% done.';
+        an(g.gh, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 420, 0, E.out);
+      }).catch(() => {});
+    };
+    // reset to 0
+    g.gh.textContent = 'Getting your garage ready...'; g.gp.textContent = '0% done. This takes a few seconds.';
+    g.arc.getAnimations().forEach(a => a.cancel()); g.pB.getAnimations().forEach(a => a.cancel()); g.ok.getAnimations().forEach(a => a.cancel());
+    g.items.forEach(i => { i.done.getAnimations().forEach(a => a.cancel()); i.pend.getAnimations().forEach(a => a.cancel()); });
+    g.arc.setAttribute('stroke-dashoffset', g.CIRC);
+    const ease = x => 1 - Math.pow(1 - x, 2.2);
+    const frame = () => {
+      if (drv.playState === 'idle') return;
+      const raw = Math.min(1, Math.max(0, ((drv.currentTime || 0) - t * SPEED) / (D * SPEED)));
+      const p = drv.playState === 'finished' ? 1 : ease(raw);
+      if (p !== last) {
+        last = p;
+        g.arc.setAttribute('stroke-dashoffset', (g.CIRC * (1 - p)).toFixed(1));
+        if (!doneFlag) g.gp.textContent = Math.round(p * 100) + '% done. This takes a few seconds.';
+        marks.forEach((m, n) => { if (!ticked[n] && p >= m - .001) tick(n); });
+        if (p >= 1 && !doneFlag) finish();
+      }
+      if (!doneFlag) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   gestures() {
@@ -629,6 +862,7 @@ class Demo {
       const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
       if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy)) return;
       manual();
+      if (this.idx === J) { if (dx > 0) this.jBack(); return; }
       if (dx < 0 && this.idx < 3) this.go(this.idx + 1);
       if (dx > 0 && this.idx > 0) this.go(this.idx - 1);
     });
@@ -644,6 +878,7 @@ class Demo {
 
   reset() {
     this.pickTok = (this.pickTok || 0) + 1;
+    if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; this.jpages.forEach(p => { p.style.zIndex = ''; }); }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
     this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
@@ -693,6 +928,7 @@ class Demo {
     this.idx = i; this.setSteps();
     if (i === 3) { this.toLogin(-1); return; }
     if (i === G) { this.idx = 3; this.toLogin(-1); this.idx = G; this.setSteps(); this.openSheet(700); return; }
+    if (i === J) { this.idx = 3; this.toLogin(-1); this.idx = J; this.setSteps(); this.jGo(0, { t: 700 }); return; }
     this.setCta(i, -1); this.setLift(i, -1); this.setNav(i, -1);
     this.alt.show(i, -1, 1);
     this.textIn(i, 1, 150);
@@ -702,6 +938,17 @@ class Demo {
   async go(i) {
     const from = this.idx;
     if (i === from) return;
+    if (i === J) {
+      if (from === G) { this.closeSheet(); this.idx = J; this.setSteps(); this.jGo(0, { t: 180 }); return; }
+      if (from === 3) { this.idx = J; this.setSteps(); this.jGo(0); return; }
+      if (from > 3 || from === -1) { if (from > 3) await this.fadeScreen(); this.reset(); this.enter(J); return; }
+      this.idx = 3; this.toLogin(from); this.idx = J; this.setSteps(); this.jGo(0, { t: 1200 }); return;
+    }
+    if (from === J && (i === 3 || i === G)) {
+      this.jGo(-1); this.idx = i; this.setSteps();
+      if (i === G) this.openSheet(360);
+      return;
+    }
     if (i === G) {
       if (from === 3) { this.idx = G; this.setSteps(); this.openSheet(); return; }
       if (from === -1 || from > 3) { this.reset(); this.enter(3); }
@@ -1201,7 +1448,15 @@ async function loop() {
       demos.forEach(d => d.tapHint(130, 510));
       await sleep(300, tok);
       demos.forEach(d => d.pickAccount(d.accts[0]));
-      await sleep(3000, tok);
+      await sleep(3200, tok);
+      demos.forEach(d => d.tapHint(215, 872));
+      await sleep(300, tok);
+      demos.forEach(d => d.jGo(1));
+      await sleep(3200, tok);
+      demos.forEach(d => d.tapHint(215, 872));
+      await sleep(300, tok);
+      demos.forEach(d => d.jGo(2));
+      await sleep(6200, tok);
       await Promise.all(demos.map(d => d.fadeScreen()));
     }
   } catch (e) { /* stopped */ }
