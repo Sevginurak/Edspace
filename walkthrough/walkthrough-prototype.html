@@ -836,7 +836,7 @@ class Demo {
         const sel = this.moto.model === m;
         const photo = h('div', 'mphoto' + (sel && this.moto.photo ? ' has' : ''));
         photo.setAttribute('role', 'button');
-        if (sel && this.moto.photo) { const pi = img('j/moto-ring'); pi.className = 'ph'; photo.append(pi, h('span', 'chg', 'Change photo')); }
+        if (sel && this.moto.photo) { const pi = img('j/moto-ring'); pi.className = 'ph'; photo.append(pi, h('span', 'chg', 'Change Photo')); }
         else photo.append(h('span', 'cam', img('j/icon-camera')), h('u', null, 'Add a Photo'));
         photo.onclick = e => { e.stopPropagation(); manual(); this.moto.photo = true; render(); };
         const all = h('button', 'all', 'See All', h('span', null, '→')); all.type = 'button';
@@ -958,7 +958,7 @@ class Demo {
     const lh = at(h('h2', 'jt h c', 'Allow Riders Club to access your location.'), 20, 528);
     const lp = at(h('p', 'jt p c', 'Plan routes and follow directions with your live position on the map.'), 20, 600);
     const lnote = h('div', 'pnote'); lnote.innerHTML = shield; lnote.append('Only while you use the app, change it anytime.');
-    pl.append(map, lh, lp, lnote, cta('Allow location', () => this.askOS('loc')));
+    pl.append(map, lh, lp, lnote, cta('Allow Location', () => this.askOS('loc')));
     this.locAnim = t => {
       const rt = map.querySelector('.rt'), L = rt.getTotalLength();
       rt.style.strokeDasharray = L;
@@ -980,7 +980,7 @@ class Demo {
     lock.append(bg, h('div', 'shade'), h('div', 'date', 'Thursday 24 December'), h('div', 'clock', '08:30'), n2, n1);
     const nh = at(h('h2', 'jt h c', 'Allow Riders Club to send you notifications.'), 20, 548);
     const np = at(h('p', 'jt p c', 'Never miss a turn, a fuel stop or a ride shared by your friends.'), 20, 620);
-    pn.append(lock, nh, np, cta('Turn on notifications', () => this.askOS('notif')));
+    pn.append(lock, nh, np, cta('Turn on Notifications', () => this.askOS('notif')));
     this.notifAnim = t => {
       an(lock, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], 560, t, E.out);
       an(n1, [{ opacity: 0, transform: 'translateY(-24px) scale(.96)' }, { opacity: 1, transform: 'none' }], 520, t + 520, E.spring);
