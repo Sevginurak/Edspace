@@ -94,10 +94,10 @@ button{font:inherit;color:inherit}
 .jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #c5ccd3;border-radius:16px;overflow:hidden auto;background:#fff;overscroll-behavior:contain;scrollbar-width:none}
 .jlist::-webkit-scrollbar{display:none}
 .mbody{left:0;top:0;width:430px;height:932px}
-.jempty{position:absolute;left:20px;width:390px;padding:12px 20px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
+.jempty{position:absolute;left:20px;width:390px;padding:24px 20px 40px;border:1px solid #c5ccd3;border-radius:16px;background:#fff;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
 .jempty img{position:static !important;width:96px;height:96px;border-radius:50%;object-fit:cover}
-.jempty b{margin-top:28px;font-size:24px;line-height:32px;font-weight:600;color:var(--ink)}
-.jempty span{margin-top:8px;font-size:16px;line-height:24px;color:var(--muted)}
+.jempty b{margin-top:20px;font-size:16px;line-height:24px;font-weight:600;color:var(--ink)}
+.jempty span{margin-top:4px;font-size:14px;line-height:20px;color:var(--muted)}
 .kb{position:absolute;left:0;top:596px;width:430px;height:336px;background:#e6eaef;transform:translateY(336px);padding:8px 4px 0;z-index:5}
 .krow{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
 .krow.r1{padding:0 20px}
@@ -856,7 +856,7 @@ class Demo {
       ['Yamaha Tracer 9 GT', 'Sport touring'], ['BMW R 1300 GS', 'Adventure'], ['Ducati Multistrada V4', 'Adventure']];
     const YEARS = ['2026', '2025', '2024', '2023', '2022'];
     this.moto = { model: null, year: null };
-    const empty = at(h('div', 'jempty', img('j/empty-bike'), h('b', null, 'No bikes here yet'), h('span', null, 'Search a make or model above, and matching motorcycles will show up here.')), 20, 304);
+    const empty = at(h('div', 'jempty', img('j/empty-bike'), h('b', null, 'No bikes here yet.'), h('span', null, 'Search a make or model above, and matching motorcycles will show up here.')), 20, 304);
     const list = at(h('div', 'jlist'), 20, 304);
     const mfoot = h('p', 'jfoot'); const manualBtn = h('button', null, 'Enter Manually'); manualBtn.type = 'button';
     manualBtn.onclick = () => this.toast('Manual entry opens here');
@@ -885,7 +885,7 @@ class Demo {
         const sel = this.moto.model === m;
         const photo = h('div', 'mphoto' + (sel && this.moto.photo ? ' has' : ''));
         photo.setAttribute('role', 'button');
-        if (sel && this.moto.photo) { const pi = img('j/moto-ring'); pi.className = 'ph'; photo.append(pi, h('span', 'chg', 'Change Photo')); }
+        if (sel && this.moto.photo) { const pi = img('j/moto-photo'); pi.className = 'ph'; photo.append(pi, h('span', 'chg', 'Change Photo')); }
         else photo.append(h('span', 'cam', img('j/icon-camera')), h('u', null, 'Add Photo'));
         photo.onclick = e => { e.stopPropagation(); manual(); this.moto.photo = true; render(); };
         const all = h('button', 'all', 'See All', h('span', null, '→')); all.type = 'button';
