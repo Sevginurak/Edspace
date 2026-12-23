@@ -1059,8 +1059,8 @@ class Demo {
   jSetTop(k, t = 0) {
     const vis = k >= 0 && k < 4 ? 1 : 0;
     this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 3)); d.classList.toggle('done', n < Math.min(k, 3)); });
-    an(this.jskip, [{ opacity: k === 2 || k === 3 ? 1 : 0 }], 260, t, E.out);
-    this.jskip.style.pointerEvents = k === 2 || k === 3 ? 'auto' : 'none';
+    an(this.jskip, [{ opacity: vis }], 260, t, E.out);
+    this.jskip.style.pointerEvents = vis ? 'auto' : 'none';
     an(this.jtop, [{ opacity: vis }], 260, t, E.out);
     this.jtop.style.pointerEvents = vis ? 'auto' : 'none';
   }
