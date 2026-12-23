@@ -753,7 +753,7 @@ class Demo {
     // --- 1. Username
     const pu = page();
     const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
-    const up = at(h('p', 'jt p', 'The other riders will see you with this name.'), 20, 184);
+    const up = at(h('p', 'jt p', 'Choose a username for your profile.'), 20, 184);
     const uf = at(h('label', 'field'), 20, 240);
     const ui = h('input'); ui.value = ''; ui.placeholder = 'username'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
     uf.append(h('span', 'atsign', '@'), ui);
@@ -792,8 +792,8 @@ class Demo {
 
     // --- 2. Motorcycle: search only; results appear once you type; a keyboard opens while typing
     const pm = page();
-    const mh = at(h('h2', 'jt h', 'Add your motorcycle'), 20, 144);
-    const mp = at(h('p', 'jt p', 'Type a make or model and we’ll find it.'), 20, 184);
+    const mh = at(h('h2', 'jt h', 'What do you ride?'), 20, 144);
+    const mp = at(h('p', 'jt p', 'Choose your motorcycle.'), 20, 184);
     const mbody = h('div', 'abs mbody');
     const mf = at(h('label', 'field'), 20, 232); mf.style.height = '48px';
     const mi = h('input'); mi.placeholder = 'Search make or model'; mi.setAttribute('aria-label', 'Search motorcycles');
@@ -934,7 +934,7 @@ class Demo {
     // --- 3. Location permission: the route you'll ride, with a coffee and a fuel stop
     const SVGNS = 'http://www.w3.org/2000/svg';
     const svgEl = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
-    const shield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#647486" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>';
+    const shield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#060a0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>';
     const pl = page();
     const ROUTE = 'M 94 262 C 120 224 128 200 160 186 S 206 160 224 132 S 250 94 268 84';
     const map = h('div', 'pmap');
@@ -955,7 +955,7 @@ class Demo {
     map.append(halo, you, ...stops, mchip);
     const lh = at(h('h2', 'jt h c', 'Allow Riders Club to access your location.'), 20, 528);
     const lp = at(h('p', 'jt p c', 'Plan routes and follow directions with your live position on the map.'), 20, 600);
-    const lnote = h('div', 'pnote'); lnote.innerHTML = shield; lnote.append('Only while you use the app. Change it any time.');
+    const lnote = h('div', 'pnote'); lnote.innerHTML = shield; lnote.append('Only while you use the app, change it anytime.');
     pl.append(map, lh, lp, lnote, cta('Allow location', () => this.askOS('loc')));
     this.locAnim = t => {
       const rt = map.querySelector('.rt'), L = rt.getTotalLength();
