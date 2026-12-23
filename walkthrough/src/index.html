@@ -42,6 +42,29 @@ button{font:inherit;color:inherit}
 .btn,.skip,.back{transition:scale .12s}
 .btn:active,.skip:active,.back:active{scale:.97}
 .btn.it,.btn.ghost{cursor:pointer}
+.scrim{left:0;top:0;width:430px;height:932px;background:rgba(6,10,14,.42);opacity:0;pointer-events:none}
+.sheet{left:0;top:300px;width:430px;height:632px;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(6,10,14,.12);
+  transform:translateY(105%);pointer-events:none;text-align:left}
+.sheet .grab{position:absolute;left:197px;top:8px;width:36px;height:5px;border-radius:9px;background:#d5dbe3}
+.sheet .shead{position:absolute;left:24px;top:28px;right:16px;height:40px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--muted)}
+.sheet .shead img{position:static;width:18px;height:18px}
+.sheet .x{margin-left:auto;width:40px;height:40px;border:0;border-radius:999px;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.sheet .x:active{background:#eef1f5}
+.sheet hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid var(--border)}
+.sheet h3{position:absolute;left:24px;top:96px;margin:0;font-size:24px;line-height:32px;font-weight:600}
+.sheet .sub{position:absolute;left:24px;top:132px;margin:0;font-size:15px;line-height:22px;color:var(--muted)}
+.sheet .sub b{color:var(--ink);font-weight:600}
+.acct{position:absolute;left:12px;width:406px;height:68px;padding:0 12px;border:0;border-radius:16px;background:none;display:flex;align-items:center;gap:14px;
+  cursor:pointer;text-align:left;font:inherit;color:var(--ink);transition:background .15s}
+.acct:hover,.acct.busy{background:#f1f8ff}
+.acct .av{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:15px;font-weight:600;flex:none}
+.acct .nm{display:block;font-size:16px;line-height:24px;font-weight:500}
+.acct .em{display:block;font-size:14px;line-height:20px;color:var(--muted)}
+.acct .spin{margin-left:auto;width:20px;height:20px;border-radius:999px;border:2.5px solid #dcecfe;border-top-color:#6a97ca;opacity:0}
+.acct.busy .spin{opacity:1;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sheet .fine{position:absolute;left:24px;top:432px;width:382px;margin:0;font-size:13px;line-height:19px;color:var(--muted)}
+.sheet .homebar{top:612px}
 .toast{position:absolute;left:50%;top:116px;translate:-50% 0;padding:10px 16px;border-radius:999px;background:rgba(16,31,48,.92);color:#fff;
   font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
 /* prototype mode: one phone at a time, sized to the window */
@@ -113,7 +136,7 @@ body.proto .desc{min-height:0;margin-bottom:12px}
 <header class="top">
   <div>
     <h1>Walkthrough alternatives, in motion</h1>
-    <p>Riders Club mobile app. The three visible options from the Figma file, animated through the whole flow: Record → Plan → Together → Log in. They play in sync so you can compare them side by side. Swipe a phone or tap its steps to look at one on its own.</p>
+    <p>Riders Club mobile app. The three visible options from the Figma file, animated through the whole flow: Record → Plan → Together → Log in → Google sign-in. They play in sync so you can compare them side by side. Swipe a phone or tap its steps to look at one on its own.</p>
   </div>
   <div class="controls">
     <button class="ctl primary" id="play"></button>
@@ -427,7 +450,9 @@ const INTRO = [
   ['Plan your ride', 'Decide where you\'ll ride and where you\'ll take breaks before you set off.'],
   ['Ride together', 'Invite your friends, meet at the meeting point and hit the road together.'],
 ];
-const STEP_NAMES = ['Record', 'Plan', 'Together', 'Log in'];
+// steps 0–3 are the walkthrough and log in; journeys after log in are added from 4 on (G = Google sign-in)
+const STEP_NAMES = ['Record', 'Plan', 'Together', 'Log in', 'Google'];
+const G = 4;
 
 class Demo {
   constructor(cfg) { Object.assign(this, cfg); this.idx = -1; }
@@ -527,6 +552,8 @@ class Demo {
       o.style.cursor = 'pointer';
       o.onclick = () => this.toast(o.textContent.trim().replace('Continue with ', '') + ' sign-in opens here');
     });
+    this.loginOpts[0].onclick = () => { manual(); this.go(G); };
+    this.buildGoogle(C);
     this.toastEl = h('div', 'toast');
     this.screen.append(this.toastEl);
     C.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
@@ -534,6 +561,64 @@ class Demo {
     this.screen.append(this.touch);
 
     this.alt = this.build(this);
+  }
+
+  /* Google sign-in: an account chooser sheet over Log in (placeholder accounts; nothing is entered or sent) */
+  buildGoogle(C) {
+    this.scrim = h('div', 'abs scrim');
+    this.scrim.onclick = () => { manual(); this.go(3); };
+    const sh = this.sheet = h('div', 'abs sheet');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Sign in with Google');
+    const x = h('button', 'x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.onclick = () => { manual(); this.go(3); };
+    const head = h('div', 'shead', img('common/google', 18, 18), 'Sign in with Google', x);
+    const hr1 = h('hr'); hr1.style.top = '76px';
+    const title = h('h3', null, 'Choose an account');
+    const sub = h('p', 'sub'); sub.append('to continue to ', h('b', null, 'Riders Club'));
+    const acct = (name, email, bg, fg, y) => {
+      const b = h('button', 'acct'); b.type = 'button'; b.style.top = y + 'px';
+      const av = h('span', 'av', name.split(' ').map(w => w[0]).join('')); av.style.background = bg; av.style.color = fg;
+      b.append(av, h('span', null, h('span', 'nm', name), h('span', 'em', email)), h('span', 'spin'));
+      return b;
+    };
+    this.accts = [
+      acct('Deniz Kaya', 'deniz.kaya@example.com', '#dcecfe', '#101f30', 176),
+      acct('Mert Aydın', 'mert.aydin@example.com', '#e6eaef', '#101f30', 248),
+    ];
+    const other = h('button', 'acct'); other.type = 'button'; other.style.top = '320px';
+    const oi = h('span', 'av'); oi.style.border = '1px solid #d5dbe3';
+    oi.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#12181e" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-3.4 3.6-5.5 7-5.5 1.4 0 2.6.3 3.7.9M18 14v6M15 17h6"/></svg>';
+    other.append(oi, h('span', 'nm', 'Use another account'));
+    other.onclick = () => this.toast('Another account would open here');
+    const hr2 = h('hr'); hr2.style.top = '408px';
+    const fine = h('p', 'fine', 'To continue, Google will share your name, email address and profile picture with Riders Club.');
+    sh.append(h('div', 'grab'), head, hr1, title, sub, ...this.accts, other, hr2, fine, at(h('div', 'abs homebar'), 151, 612, 128, 4));
+    this.accts.forEach(b => b.onclick = () => { manual(); this.pickAccount(b); });
+    C.append(this.scrim, sh);
+  }
+  openSheet(t = 0) {
+    this.scrim.style.pointerEvents = 'auto'; this.sheet.style.pointerEvents = 'auto';
+    an(this.scrim, [{ opacity: 0 }, { opacity: 1 }], 360, t, E.out);
+    an(this.sheet, [{ transform: 'translateY(105%)' }, { transform: 'none' }], 560, t, E.out);
+    [...this.sheet.children].slice(1).forEach((el, k) => {
+      if (el.tagName !== 'HR') an(el, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], 420, t + 160 + k * 35);
+    });
+  }
+  closeSheet(t = 0) {
+    this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none';
+    this.accts.forEach(a => a.classList.remove('busy'));
+    an(this.scrim, [{ opacity: 0 }], 300, t, E.in);
+    an(this.sheet, [{ transform: 'translateY(105%)' }], 380, t, E.in);
+  }
+  async pickAccount(b) {
+    if (this.idx !== G || b.classList.contains('busy')) return;
+    const tok = (this.pickTok = (this.pickTok || 0) + 1);
+    b.classList.add('busy');
+    await new Promise(r => setTimeout(r, 1000 * SPEED));
+    if (tok !== this.pickTok || this.idx !== G) return;
+    this.closeSheet(); this.idx = 3; this.setSteps();
+    this.toast('Signed in as ' + b.querySelector('.nm').textContent);
   }
 
   gestures() {
@@ -558,6 +643,8 @@ class Demo {
   setSteps() { this.stepBtns.forEach((b, i) => b.classList.toggle('on', i === this.idx)); }
 
   reset() {
+    this.pickTok = (this.pickTok || 0) + 1;
+    if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
     this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
     this.screen.querySelectorAll('.ephemeral').forEach(e => e.remove());
@@ -605,6 +692,7 @@ class Demo {
     an(this.content, [{ opacity: 0 }, { opacity: 1 }], 300);
     this.idx = i; this.setSteps();
     if (i === 3) { this.toLogin(-1); return; }
+    if (i === G) { this.idx = 3; this.toLogin(-1); this.idx = G; this.setSteps(); this.openSheet(700); return; }
     this.setCta(i, -1); this.setLift(i, -1); this.setNav(i, -1);
     this.alt.show(i, -1, 1);
     this.textIn(i, 1, 150);
@@ -614,8 +702,15 @@ class Demo {
   async go(i) {
     const from = this.idx;
     if (i === from) return;
-    if (from === 3 || from === -1) {
-      if (from === 3) await this.fadeScreen();
+    if (i === G) {
+      if (from === 3) { this.idx = G; this.setSteps(); this.openSheet(); return; }
+      if (from === -1 || from > 3) { this.reset(); this.enter(3); }
+      else { this.idx = 3; this.toLogin(from); }
+      this.idx = G; this.setSteps(); this.openSheet(from === -1 ? 700 : 1500); return;
+    }
+    if (from === G && i === 3) { this.pickTok = (this.pickTok || 0) + 1; this.idx = 3; this.setSteps(); this.closeSheet(); return; }
+    if (from >= 3 || from === -1) {
+      if (from >= 3) await this.fadeScreen();
       this.reset(); this.enter(i); return;
     }
     this.idx = i; this.setSteps();
@@ -658,8 +753,8 @@ class Demo {
       { opacity: 0, transform: `translate(90px,${y}px) scale(.9)` },
     ], 620, 0, 'ease-in-out');
   }
-  tapHint() {
-    const p = `translate(215px,${this.idx < 2 ? 872 : 804}px)`;
+  tapHint(x = 215, y = this.idx < 2 ? 872 : 804) {
+    const p = `translate(${x}px,${y}px)`;
     an(this.touch, [
       { opacity: 0, transform: p + ' scale(1.5)' },
       { opacity: 1, transform: p + ' scale(1)', offset: .45 },
@@ -1098,7 +1193,15 @@ async function loop() {
       demos.forEach(d => d.tapHint());
       await sleep(300, tok);
       demos.forEach(d => d.go(3));
-      await sleep(4300, tok);
+      await sleep(3600, tok);
+      demos.forEach(d => d.tapHint(215, 568));
+      await sleep(300, tok);
+      demos.forEach(d => d.go(G));
+      await sleep(2000, tok);
+      demos.forEach(d => d.tapHint(130, 510));
+      await sleep(300, tok);
+      demos.forEach(d => d.pickAccount(d.accts[0]));
+      await sleep(3000, tok);
       await Promise.all(demos.map(d => d.fadeScreen()));
     }
   } catch (e) { /* stopped */ }
@@ -1129,7 +1232,7 @@ if (PROTO) {
   ctl.auto = false;
   document.body.classList.add('proto');
   document.querySelector('.top h1').textContent = 'Walkthrough prototypes';
-  document.querySelector('.top p').textContent = 'Pick an alternative and try it: tap Continue, Skip and back, swipe between steps, or jump with the step buttons under the phone.';
+  document.querySelector('.top p').textContent = 'Pick an alternative and try it: tap Continue, Skip and back, swipe between steps, sign in with Google, or jump with the step buttons under the phone.';
   const controls = document.querySelector('.controls');
   controls.innerHTML = '';
   const seg = h('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Alternative');
