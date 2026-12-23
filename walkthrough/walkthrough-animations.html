@@ -592,6 +592,8 @@ class Demo {
     });
     sec.append(head, this.wrap, this.stepsEl);
     this.sec = sec;
+    // the phone last touched leads when autoplay resumes
+    sec.addEventListener('pointerdown', () => { ctl.last = this; }, true);
     grid.append(sec);
     this.buildScreen();
     this.gestures();
@@ -1706,60 +1708,60 @@ function sleep(ms, tok) {
     tick();
   });
 }
-async function loop() {
+// the autoplay script, as beats; each ends with the screens in the state the next one starts from
+const BEATS = [
+  async tok => { demos.forEach(d => { d.reset(); d.enter(0); }); await sleep(3300, tok); },
+  ...[1, 2].map(k => async tok => { demos.forEach(d => d.tapHint()); await sleep(330, tok); demos.forEach(d => d.go(k)); await sleep(3400, tok); }),
+  async tok => { demos.forEach(d => d.tapHint()); await sleep(300, tok); demos.forEach(d => d.go(3)); await sleep(3600, tok); },
+  async tok => { demos.forEach(d => d.tapHint(215, 568)); await sleep(300, tok); demos.forEach(d => d.go(G)); await sleep(2000, tok); },
+  async tok => { demos.forEach(d => d.tapHint(130, 510)); await sleep(300, tok); demos.forEach(d => d.pickAccount(d.accts[0])); await sleep(2000, tok); },
+  async tok => { demos.forEach(d => { d.clearName(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeName('studioscale', d.jTypeTok); }); await sleep(3000, tok); },
+  async tok => { demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.jGo(1)); await sleep(900, tok); },
+  async tok => { demos.forEach(d => { d.clearMoto(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeMoto('honda nt', 'Honda NT1100', '2024', d.jTypeTok); }); await sleep(4600, tok); },
+  async tok => { demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.jGo(2)); await sleep(2800, tok); },
+  async tok => {
+    demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.askOS('loc')); await sleep(1400, tok);
+    demos.forEach(d => d.tapHint(215, 528)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(2600, tok); },
+  async tok => {
+    demos.forEach(d => d.tapHint(215, 872)); await sleep(300, tok); demos.forEach(d => d.askOS('notif')); await sleep(1400, tok);
+    demos.forEach(d => d.tapHint(283, 532)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(8600, tok); },
+  async tok => { await Promise.all(demos.map(d => d.fadeScreen())); },
+];
+// where a phone is in the script: the beat to run next, after the others have caught up with it
+function resumePoint(d) {
+  if (d.idx >= 0 && d.idx <= 2) return d.idx + 1;
+  if (d.idx === 3) return 4;
+  if (d.idx === G) return 5;
+  if (d.idx === J) return [6, 8, 10, 11, 11, 12][Math.max(0, d.jIdx)];
+  return 0;
+}
+// bring every other phone to the lead phone's screen
+async function catchUp(lead, tok) {
+  const i = lead.idx, k = lead.jIdx;
+  demos.forEach(d => {
+    if (d === lead) return;
+    if (i !== J) { if (d.idx !== i) d.go(i); return; }
+    if (k >= 2 && !(d.moto && d.moto.model)) d.moto = { model: 'Honda NT1100', year: '2024' };
+    if (d.idx === J && d.jIdx === k) return;
+    if (d.idx === J && d.jIdx >= 0 && d.jIdx < 4 && k < 4) { d.jGo(k); return; }
+    d.reset(); d.enter(J); if (k > 0) d.jGo(k, { instant: true });
+  });
+  await sleep(1400, tok);
+}
+async function loop(lead) {
   const tok = ++ctl.token;
   ctl.auto = true; ctl.paused = false; thaw(); label();
   try {
+    let b = 0;
+    if (lead && lead.idx >= 0) {
+      b = resumePoint(lead);
+      if (b === 11 && lead.jIdx === 4) b = 12; // the garage finishes on its own; fade once it has
+      await catchUp(lead, tok);
+      if (lead.jIdx === 4) await sleep(4200, tok);
+    }
     for (;;) {
-      demos.forEach(d => { d.reset(); d.enter(0); });
-      await sleep(3300, tok);
-      for (const k of [1, 2]) {
-        demos.forEach(d => d.tapHint());
-        await sleep(330, tok);
-        demos.forEach(d => d.go(k));
-        await sleep(3400, tok);
-      }
-      demos.forEach(d => d.tapHint());
-      await sleep(300, tok);
-      demos.forEach(d => d.go(3));
-      await sleep(3600, tok);
-      demos.forEach(d => d.tapHint(215, 568));
-      await sleep(300, tok);
-      demos.forEach(d => d.go(G));
-      await sleep(2000, tok);
-      demos.forEach(d => d.tapHint(130, 510));
-      await sleep(300, tok);
-      demos.forEach(d => d.pickAccount(d.accts[0]));
-      await sleep(2000, tok);
-      demos.forEach(d => { d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeName('studioscale', d.jTypeTok); });
-      await sleep(3000, tok);
-      demos.forEach(d => d.tapHint(215, 872));
-      await sleep(300, tok);
-      demos.forEach(d => d.jGo(1));
-      await sleep(900, tok);
-      demos.forEach(d => d.typeMoto('honda nt', 'Honda NT1100', '2024', d.jTypeTok));
-      await sleep(4600, tok);
-      demos.forEach(d => d.tapHint(215, 872));
-      await sleep(300, tok);
-      demos.forEach(d => d.jGo(2));
-      await sleep(2800, tok);
-      demos.forEach(d => d.tapHint(215, 872));
-      await sleep(300, tok);
-      demos.forEach(d => d.askOS('loc'));
-      await sleep(1400, tok);
-      demos.forEach(d => d.tapHint(215, 528));
-      await sleep(300, tok);
-      demos.forEach(d => d.iosTap());
-      await sleep(2600, tok);
-      demos.forEach(d => d.tapHint(215, 872));
-      await sleep(300, tok);
-      demos.forEach(d => d.askOS('notif'));
-      await sleep(1400, tok);
-      demos.forEach(d => d.tapHint(283, 532));
-      await sleep(300, tok);
-      demos.forEach(d => d.iosTap());
-      await sleep(8600, tok);
-      await Promise.all(demos.map(d => d.fadeScreen()));
+      for (; b < BEATS.length; b++) await BEATS[b](tok);
+      b = 0;
     }
   } catch (e) { /* stopped */ }
 }
@@ -1770,16 +1772,18 @@ function manual() {
   label();
 }
 playBtn.onclick = () => {
-  if (!ctl.auto) return loop();
+  if (!ctl.auto) return loop(ctl.last);
   ctl.paused = !ctl.paused;
   ctl.paused ? freeze() : thaw();
   label();
 };
-document.getElementById('restart').onclick = loop;
+document.getElementById('restart').onclick = () => loop();
 const speedBtn = document.getElementById('speed');
 speedBtn.onclick = () => {
-  SPEED = SPEED === 1 ? 2 : 1;
-  speedBtn.textContent = SPEED === 1 ? 'Speed 1×' : 'Speed 0.5×';
+  // durations are multiplied by SPEED: 1× → 0.75× → 0.5×
+  const steps = [[1, '1×'], [4 / 3, '0.75×'], [2, '0.5×']];
+  const n = (steps.findIndex(([v]) => v === SPEED) + 1) % steps.length;
+  SPEED = steps[n][0]; speedBtn.textContent = 'Speed ' + steps[n][1];
 };
 addEventListener('keydown', e => {
   if (PROTO) return;
