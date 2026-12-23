@@ -39,6 +39,23 @@ button{font:inherit;color:inherit}
 .steps{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .step{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
 .step.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn,.skip,.back{transition:scale .12s}
+.btn:active,.skip:active,.back:active{scale:.97}
+.btn.it,.btn.ghost{cursor:pointer}
+.toast{position:absolute;left:50%;top:116px;translate:-50% 0;padding:10px 16px;border-radius:999px;background:rgba(16,31,48,.92);color:#fff;
+  font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
+/* prototype mode: one phone at a time, sized to the window */
+body.proto .grid{grid-template-columns:1fr;max-width:560px;padding-top:8px}
+body.proto .alt{display:none}
+body.proto .alt.cur{display:flex}
+body.proto .motion{display:none}
+body.proto .desc{min-height:0;margin-bottom:12px}
+.seg{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:#fff;border:1px solid #d5dbe3}
+.seg button{height:32px;padding:0 14px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.seg .nm{margin-left:4px}
+@media (max-width:620px){body.proto .seg .nm{display:none}body.proto .top p,body.proto .desc{display:none}body.proto .top{padding:16px 16px 4px}}
+.seg button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .foot{max-width:1360px;margin:0 auto;padding:0 28px 32px;color:var(--muted);font-size:13px;line-height:19px}
 
 /* ---------- phone screen (430 x 932, Figma coordinates) ---------- */
@@ -112,6 +129,7 @@ button{font:inherit;color:inherit}
 
 /* ================= helpers ================= */
 let SPEED = 1;
+const PROTO = /*@PROTO@*/false;
 const E = {
   out: 'cubic-bezier(.22,1,.36,1)',
   inout: 'cubic-bezier(.65,0,.35,1)',
@@ -432,6 +450,7 @@ class Demo {
       return b;
     });
     sec.append(head, desc, motion, this.wrap, this.stepsEl);
+    this.sec = sec;
     grid.append(sec);
     this.buildScreen();
     this.gestures();
@@ -482,6 +501,7 @@ class Demo {
     this.cta.onclick = () => { manual(); this.go(this.idx < 2 ? this.idx + 1 : 3); };
     this.guest = at(h('div', 'abs btn ghost', 'Explore as Guest'), 20, 844);
     this.ctas.append(this.cta, this.guest);
+    this.guest.onclick = () => this.toast('Opens the app as a guest');
     C.append(this.ctas);
 
     // log-in chrome
@@ -500,6 +520,13 @@ class Demo {
       terms,
     ];
     C.append(this.backBtn, ...this.loginOpts);
+    this.loginOpts.forEach(o => {
+      if (!o.classList.contains('btn')) return;
+      o.style.cursor = 'pointer';
+      o.onclick = () => this.toast(o.textContent.trim().replace('Continue with ', '') + ' sign-in opens here');
+    });
+    this.toastEl = h('div', 'toast');
+    this.screen.append(this.toastEl);
     C.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
     this.touch = h('div', 'abs touch');
     this.screen.append(this.touch);
@@ -520,9 +547,16 @@ class Demo {
     });
   }
 
+  toast(msg) {
+    this.toastEl.textContent = msg;
+    this.toastEl.getAnimations().forEach(a => a.cancel());
+    this.toastEl.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 },
+      { opacity: 1, transform: 'none', offset: .85 }, { opacity: 0 }], { duration: 1900, easing: 'ease-out' });
+  }
   setSteps() { this.stepBtns.forEach((b, i) => b.classList.toggle('on', i === this.idx)); }
 
   reset() {
+    (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
     this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
     this.screen.querySelectorAll('.ephemeral').forEach(e => e.remove());
     this.idx = -1;
@@ -539,6 +573,7 @@ class Demo {
     apply(this.lblCont, 'opacity', String(f.cont), String(a.cont), 260);
     apply(this.lblStart, 'opacity', String(1 - f.cont), String(1 - a.cont), 300, 120);
     apply(this.guest, 'opacity', String(f.guest), String(a.guest), 420, a.guest ? 200 : 0);
+    this.guest.style.pointerEvents = a.guest ? 'auto' : 'none';
     apply(this.guest, 'translate', `0 ${f.guest ? 0 : 16}px`, `0 ${a.guest ? 0 : 16}px`, 520, a.guest ? 200 : 0);
   }
 
@@ -551,7 +586,8 @@ class Demo {
       if (a[key] !== f[key]) el.animate({ opacity: [f[key], a[key]] }, { duration: 300 * SPEED, easing: E.out, fill: 'backwards' });
     }
   }
-  lift(i) { return i === 2 ? -34 : 0; }
+  // Record, Plan and Together all use Together's layout (two buttons), so nothing shifts when the second button appears
+  lift(i) { return i < 3 ? -34 : 0; }
   setLift(i, from) {
     const y1 = this.lift(i), y0 = from >= 0 && from < 3 ? this.lift(from) : y1;
     [this.vis, this.pager.el, ...this.intros].forEach(el => {
@@ -607,7 +643,7 @@ class Demo {
     an(this.ctas, [{ opacity: 0, transform: 'translateY(30px)' }], 300, 60, E.in);
     this.setNav(3, from);
     this.setLift(3, from);
-    this.loginOpts.forEach((o, k) => rise(o, 480 + k * 55, 26));
+    this.loginOpts.forEach((o, k) => { rise(o, 480 + k * 55, 26); o.style.pointerEvents = 'auto'; });
     this.alt.toLogin(from);
   }
 
@@ -959,6 +995,12 @@ const grid = document.getElementById('grid');
 demos.forEach(d => d.mount(grid));
 
 function fit() {
+  if (PROTO) {
+    const top = document.querySelector('.top').getBoundingClientRect().height;
+    const s = Math.max(.32, Math.min(1, (innerHeight - top - (innerWidth < 620 ? 90 : 150)) / 952, (innerWidth - 32) / 450));
+    document.documentElement.style.setProperty('--s', s.toFixed(3));
+    return;
+  }
   const col = grid.firstElementChild.getBoundingClientRect().width;
   const one = getComputedStyle(grid).gridTemplateColumns.split(' ').length === 1;
   const byH = (window.innerHeight - (one ? 120 : 370)) / 952;
@@ -1032,9 +1074,39 @@ speedBtn.onclick = () => {
   speedBtn.textContent = SPEED === 1 ? 'Speed 1×' : 'Speed 0.5×';
 };
 addEventListener('keydown', e => {
+  if (PROTO) return;
   if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playBtn.click(); }
 });
-loop();
+if (PROTO) {
+  ctl.auto = false;
+  document.body.classList.add('proto');
+  document.querySelector('.top h1').textContent = 'Walkthrough prototypes';
+  document.querySelector('.top p').textContent = 'Pick an alternative and try it: tap Continue, Skip and back, swipe between steps, or jump with the step buttons under the phone.';
+  const controls = document.querySelector('.controls');
+  controls.innerHTML = '';
+  const seg = h('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Alternative');
+  const pick = key => {
+    demos.forEach(d => {
+      const on = d.key === key;
+      d.sec.classList.toggle('cur', on);
+      d.segBtn.setAttribute('aria-pressed', on);
+      if (on) { d.reset(); d.enter(0); }
+    });
+    history.replaceState(null, '', '#' + key);
+    fit();
+  };
+  demos.forEach(d => {
+    const b = h('button', null, d.tag, h('span', 'nm', '· ' + d.name)); b.type = 'button'; b.setAttribute('aria-label', `${d.tag}: ${d.name}`);
+    b.onclick = () => pick(d.key); d.segBtn = b; seg.append(b);
+  });
+  const restart = h('button', 'ctl', '↺ Start over'); restart.type = 'button';
+  restart.onclick = () => pick(demos.find(d => d.sec.classList.contains('cur')).key);
+  controls.append(seg, restart);
+  demos.forEach(d => d.screen.setAttribute('aria-label', `${d.tag}. ${d.name}: interactive walkthrough`));
+  const want = location.hash.slice(1).toLowerCase();
+  pick(demos.some(d => d.key === want) ? want : 'b');
+  addEventListener('hashchange', () => { const k = location.hash.slice(1).toLowerCase(); if (demos.some(d => d.key === k)) pick(k); });
+} else loop();
 </script>
 </body>
 </html>
