@@ -758,11 +758,11 @@ class Demo {
     const pu = page();
     const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
     const up = at(h('p', 'jt p', 'Choose a username for your profile.'), 20, 184);
-    const uf = at(h('label', 'field'), 20, 240);
+    const uf = at(h('label', 'field'), 20, 232);
     const ui = h('input'); ui.value = ''; ui.placeholder = 'username'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
     uf.append(h('span', 'atsign', '@'), ui);
     ui.addEventListener('input', () => { if (ui.value.includes('@')) ui.value = ui.value.replace(/@/g, ''); });
-    const uhelp = at(h('div', 'helper'), 20, 304);
+    const uhelp = at(h('div', 'helper'), 20, 296);
     const ucta = cta('Continue', () => this.jGo(1));
     // empty → typing → "Checking…" spinner → available (or a hint when it can't be used)
     let checkT = 0, checkTok = 0;
@@ -799,7 +799,7 @@ class Demo {
     const mh = at(h('h2', 'jt h', 'What do you ride?'), 20, 144);
     const mp = at(h('p', 'jt p', 'Choose your motorcycle.'), 20, 184);
     const mbody = h('div', 'abs mbody');
-    const mf = at(h('label', 'field'), 20, 232); mf.style.height = '48px';
+    const mf = at(h('label', 'field'), 20, 232);
     const mi = h('input'); mi.placeholder = 'Search make or model'; mi.setAttribute('aria-label', 'Search motorcycles');
     mi.autocomplete = 'off'; mi.spellcheck = false; mi.setAttribute('inputmode', 'none'); mi.setAttribute('enterkeyhint', 'search');
     const clr = h('button', 'clr', icon('j/icon-clear')); clr.type = 'button'; clr.setAttribute('aria-label', 'Clear search');
