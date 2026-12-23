@@ -75,6 +75,7 @@ button{font:inherit;color:inherit}
 .jpager i.on{width:32px;background:#b1cff1}
 .jpager i.done{background:#b1cff1}
 .jt{position:absolute;left:20px;width:390px;text-align:center;margin:0}
+.jt.c{text-align:center}
 .jt.h{font-size:24px;line-height:32px;font-weight:600;color:var(--ink)}
 .jt.p{font-size:16px;line-height:24px;color:var(--muted)}
 .field{position:absolute;left:20px;width:390px;height:56px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;display:flex;align-items:center;gap:8px;padding:0 20px}
@@ -107,6 +108,8 @@ button{font:inherit;color:inherit}
 .key.space{flex:1 1 auto;font-size:16px}
 .key.go{flex-basis:92px;background:#6a97ca;color:#fff}
 .jpage .homebar{z-index:6}
+.jhome{position:absolute;inset:0;z-index:0;visibility:hidden;background:#fff}
+.jhome>img{position:absolute !important;inset:0;width:100%;height:100%}
 .jrow{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;padding:16px;cursor:pointer;color:var(--ink);position:relative}
 .jrow+.jrow{border-top:1px solid #e6eaef}
 .jrow .t{display:block;font-size:16px;line-height:24px}
@@ -115,8 +118,16 @@ button{font:inherit;color:inherit}
 .jrow.sel .radio{border:2px solid #b1cff1}
 .jrow.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:99px;background:#6a97ca}
 .years{overflow:hidden;height:0}
-.jrow.sel .years{height:80px}
-.years .lab{display:block;font-size:14px;line-height:20px;font-weight:500;margin:16px 0 12px}
+.jrow.sel .years{height:244px}
+.mphoto{position:relative;margin-top:16px;height:140px;border:1.5px dashed #d5dbe3;border-radius:12px;background:#fafbfc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;cursor:pointer}
+.mphoto .cam{width:64px;height:64px;border-radius:50%;background:#f1f3f5;display:grid;place-items:center}
+.mphoto .cam img{position:static !important;width:24px;height:24px}
+.mphoto u{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);text-underline-offset:3px}
+.mphoto.has{border:0}
+.mphoto>img.ph{position:absolute !important;inset:0;width:100%;height:100%;object-fit:cover}
+.mphoto .chg{position:absolute;right:8px;bottom:8px;height:28px;padding:0 10px;border-radius:999px;background:rgba(16,31,48,.78);color:#fff;font-size:13px;line-height:28px;font-weight:500}
+.years .all{height:32px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0 0 0 4px}
+.years .lab{display:block;font-size:14px;line-height:20px;font-weight:500;margin:20px 0 12px}
 .years .chips{display:flex;gap:8px}
 .chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font:inherit;font-size:14px;line-height:20px;color:var(--ink);cursor:pointer}
 .chip.on{background:#6a97ca;border-color:#6a97ca;color:#fff}
@@ -133,6 +144,39 @@ button{font:inherit;color:inherit}
 .jcheck .ic{position:relative;width:20px;height:20px;flex:none}
 .jcheck .ic img{position:absolute !important;inset:0}
 .jcheck .pend{animation:spin 2.4s linear infinite}
+.jtop .skip{position:absolute;right:16px;left:auto;top:12px;pointer-events:auto;cursor:pointer}
+.pmap{position:absolute;left:35px;top:140px;width:360px;height:360px}
+.pmap .stop{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#6a97ca;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(6,10,14,.2)}
+.pmap .stop.end{background:#00a63e}
+.pmap .stop img{position:static;width:20px;height:20px;filter:brightness(0) invert(1)}
+.pmap .you{position:absolute;left:83px;top:261px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#6a97ca;border:3px solid #fff;box-sizing:border-box}
+.pmap .halo{position:absolute;left:83px;top:261px;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#6a97ca;opacity:.2}
+.pmap .chip{position:absolute;left:50%;top:296px;translate:-50% 0;height:32px;padding:0 12px;border-radius:999px;background:#fff;display:flex;align-items:center;gap:6px;
+  font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;box-shadow:0 4px 12px rgba(6,10,14,.12)}
+.pmap .chip img{position:static;width:14px;height:14px;filter:brightness(0)}
+.pnote{position:absolute;left:0;width:430px;top:808px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;line-height:20px;color:var(--muted)}
+.pnote svg{flex:none}
+.lock{position:absolute;left:55px;top:140px;width:320px;height:380px;border-radius:36px;overflow:hidden;background:#33404d}
+.lock>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lock .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,14,.55),rgba(6,10,14,.12))}
+.lock .date{position:absolute;left:0;right:0;top:28px;text-align:center;color:#fff;font-size:16px;line-height:24px;font-weight:500}
+.lock .clock{position:absolute;left:0;right:0;top:48px;text-align:center;color:#fff;font-size:64px;line-height:72px;font-weight:600;letter-spacing:-1px}
+.ncard{position:absolute;left:12px;width:296px;padding:12px 14px;box-sizing:border-box;border-radius:20px;background:rgba(255,255,255,.96);display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(6,10,14,.14)}
+.ncard img{position:static !important;width:38px;height:38px;border-radius:9px;flex:none;background:#101f30}
+.ncard .tx{flex:1;min-width:0}
+.ncard .hd{display:flex;gap:8px;font-size:15px;line-height:22px;font-weight:500;color:var(--ink)}
+.ncard .hd b{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncard .hd span{font-size:13px;font-weight:400;color:var(--muted)}
+.ncard .bd{font-size:13px;line-height:19px;color:var(--muted)}
+.ncard.behind{left:22px;width:276px;z-index:0}
+.ios{position:absolute;inset:0;z-index:120;background:rgba(6,10,14,.28);display:grid;place-items:center;opacity:0;pointer-events:none}
+.ios.on{pointer-events:auto}
+.ios .box{width:270px;border-radius:14px;background:rgba(242,242,242,.97);text-align:center;overflow:hidden;font-family:-apple-system,system-ui,sans-serif}
+.ios .box h4{margin:0;padding:19px 16px 2px;font-size:17px;line-height:22px;font-weight:600;color:#000}
+.ios .box p{margin:0;padding:0 16px 18px;font-size:13px;line-height:18px;color:#000}
+.ios .box button{display:block;width:100%;height:44px;border:0;border-top:.5px solid rgba(60,60,67,.29);background:none;font:inherit;font-size:17px;color:#007aff;cursor:pointer}
+.ios .box .row{display:flex}.ios .box .row button+button{border-left:.5px solid rgba(60,60,67,.29)}
+.ios .box button.b{font-weight:600}
 .toast{position:absolute;left:50%;top:116px;translate:-50% 0;padding:10px 16px;border-radius:999px;background:rgba(16,31,48,.92);color:#fff;
   font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
 /* prototype mode: one phone at a time, sized to the window */
@@ -768,7 +812,7 @@ class Demo {
     const openYears = m => {
       const r = list.querySelector(`[data-model="${m}"]`); if (!r) return;
       const y = r.querySelector('.years');
-      an(y, [{ height: '0px', opacity: 0 }, { height: '80px', opacity: 1 }], 360, 0, E.out);
+      an(y, [{ height: '0px', opacity: 0 }, { height: '244px', opacity: 1 }], 360, 0, E.out);
       an(r.querySelector('.radio'), [{ transform: 'scale(.6)' }, { transform: 'none' }], 300, 0, E.spring);
       setTimeout(() => { const lt = list.getBoundingClientRect(), rt = r.getBoundingClientRect();
         if (rt.bottom > lt.bottom) list.scrollBy({ top: rt.bottom - lt.bottom + 8, behavior: 'smooth' }); }, 420 * SPEED);
@@ -785,14 +829,22 @@ class Demo {
       hits.forEach(([m, t]) => {
         const r = h('div', 'jrow' + (this.moto.model === m ? ' sel' : ''));
         r.setAttribute('role', 'radio'); r.setAttribute('aria-checked', this.moto.model === m); r.tabIndex = 0; r.dataset.model = m;
-        const yrs = h('div', 'years', h('span', 'lab', 'Choose a year'), h('div', 'chips', ...YEARS.map(y => {
-          const c = h('button', 'chip' + (this.moto.model === m && this.moto.year === y ? ' on' : ''), y); c.type = 'button';
-          c.onclick = e => { e.stopPropagation(); this.moto = { model: m, year: y }; render(); };
+        const sel = this.moto.model === m;
+        const photo = h('div', 'mphoto' + (sel && this.moto.photo ? ' has' : ''));
+        photo.setAttribute('role', 'button');
+        if (sel && this.moto.photo) { const pi = img('j/moto-ring'); pi.className = 'ph'; photo.append(pi, h('span', 'chg', 'Change photo')); }
+        else photo.append(h('span', 'cam', img('j/icon-camera')), h('u', null, 'Add a Photo'));
+        photo.onclick = e => { e.stopPropagation(); manual(); this.moto.photo = true; render(); };
+        const all = h('button', 'all', 'See All', h('span', null, '→')); all.type = 'button';
+        all.onclick = e => { e.stopPropagation(); this.toast('All years open here'); };
+        const yrs = h('div', 'years', photo, h('span', 'lab', 'Choose a year'), h('div', 'chips', ...YEARS.slice(0, 4).map(y => {
+          const c = h('button', 'chip' + (sel && this.moto.year === y ? ' on' : ''), y); c.type = 'button';
+          c.onclick = e => { e.stopPropagation(); this.moto = { ...this.moto, model: m, year: y }; render(); };
           return c;
-        })));
+        }), all));
         r.append(h('span', 't', m), h('span', 's', t), h('span', 'radio'), yrs);
         // keep focus on pointerdown so the keyboard doesn't close (and move the list) before the tap lands
-        r.addEventListener('pointerdown', e => { if (!e.target.closest('.chip')) e.preventDefault(); });
+        r.addEventListener('pointerdown', e => { if (!e.target.closest('.chip,.all,.mphoto')) e.preventDefault(); });
         r.onclick = () => {
           if (this.moto.model !== m) { this.moto = { model: m, year: null }; render(); openYears(m); }
           kbShow(false); mi.blur();
@@ -865,6 +917,79 @@ class Demo {
     pm.append(mh, mp, mbody, mcta, kb);
     pm.append(pm.querySelector('.homebar'));
 
+    // --- 3. Location permission: the route you'll ride, with a coffee and a fuel stop
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const svgEl = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+    const shield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#647486" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>';
+    const pl = page();
+    const ROUTE = 'M 94 262 C 120 224 128 200 160 186 S 206 160 224 132 S 250 94 268 84';
+    const map = h('div', 'pmap');
+    map.append(svgEl(`<svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true">
+      <defs><clipPath id="pmc"><circle cx="180" cy="180" r="170"/></clipPath></defs>
+      <g clip-path="url(#pmc)"><rect width="360" height="360" fill="#eef1f4"/>
+        <path d="M0 278 C 70 256 106 326 186 310 S 310 272 360 292 L 360 360 L 0 360Z" fill="#dcecfe"/>
+        <path d="M 240 0 C 260 40 300 50 360 40 L 360 0Z" fill="#e3eedf"/>
+        <path d="M0 102 L 360 138 M 46 0 L 128 360 M 272 0 L 230 360 M 0 214 C 110 194 210 230 360 204" stroke="#fff" stroke-width="12" fill="none"/>
+        <path d="M 0 46 L 360 64 M 180 0 L 172 360 M 316 0 L 334 360 M 0 160 L 360 170 M 94 0 L 32 360" stroke="#fff" stroke-width="5" fill="none"/>
+        <path d="${ROUTE}" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <path class="rt" d="${ROUTE}" stroke="#6a97ca" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+      <circle cx="180" cy="180" r="177" fill="none" stroke="#b1cff1" stroke-width="6"/></svg>`));
+    const halo = h('div', 'halo'), you = h('div', 'you');
+    const stop = (k, x, y, end) => { const s = h('div', 'stop' + (end ? ' end' : ''), img(k)); s.style.left = x + 'px'; s.style.top = y + 'px'; return s; };
+    const stops = [stop('common/coffee', 160, 186), stop('common/fuel', 224, 132), stop('common/flag', 268, 84, true)];
+    const mchip = h('div', 'chip', img('common/coffee'), 'Coffee stop in 12 km');
+    map.append(halo, you, ...stops, mchip);
+    const lh = at(h('h2', 'jt h c', 'Allow Riders Club to access your location.'), 20, 528);
+    const lp = at(h('p', 'jt p c', 'To plan routes, provide navigation, and show your position on the map, Riders Club needs access to your phone’s precise location.'), 20, 600);
+    const lnote = h('div', 'pnote'); lnote.innerHTML = shield; lnote.append('Only while you use the app. Change it any time.');
+    pl.append(map, lh, lp, lnote, cta('Allow location', () => this.askOS('loc')));
+    this.locAnim = t => {
+      const rt = map.querySelector('.rt'), L = rt.getTotalLength();
+      rt.style.strokeDasharray = L;
+      an(map, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], 560, t, E.out);
+      an(rt, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], 1100, t + 300, E.inout);
+      an(halo, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: .2, transform: 'none' }], 500, t + 200, E.out);
+      stops.forEach((s, n) => an(s, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'none' }], 460, t + 560 + n * 260, E.spring));
+      an(mchip, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 420, t + 1400, E.out);
+    };
+
+    // --- 4. Notification permission: ride guidance on the lock screen
+    const pn = page();
+    const lock = h('div', 'lock');
+    const bg = img('common/photo-plan'); bg.className = 'bg';
+    const ncard = (title, body, time, y, cls) => { const c = h('div', 'ncard' + (cls ? ' ' + cls : ''), img('common/logo'),
+      h('div', 'tx', h('div', 'hd', h('b', null, title), h('span', null, time)), h('div', 'bd', body))); c.style.top = y + 'px'; return c; };
+    const n2 = ncard('Ride shared', 'Muhammed has shared a ride with you!', '5m ago', 204, 'behind');
+    const n1 = ncard('Turn right in 200 m', 'Then follow the coast road for 12 km.', 'now', 160);
+    lock.append(bg, h('div', 'shade'), h('div', 'date', 'Thursday 24 December'), h('div', 'clock', '08:30'), n2, n1);
+    const nh = at(h('h2', 'jt h c', 'Allow Riders Club to send you notification.'), 20, 548);
+    const np = at(h('p', 'jt p c', 'See the next turn, stops and fuel without unlocking your phone.'), 20, 620);
+    pn.append(lock, nh, np, cta('Turn on notifications', () => this.askOS('notif')));
+    this.notifAnim = t => {
+      an(lock, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], 560, t, E.out);
+      an(n1, [{ opacity: 0, transform: 'translateY(-24px) scale(.96)' }, { opacity: 1, transform: 'none' }], 520, t + 520, E.spring);
+      an(n2, [{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], 520, t + 820, E.spring);
+    };
+
+    // iOS permission alert, shown after the primer's button
+    const ios = h('div', 'ios'); const box = h('div', 'box'); ios.append(box);
+    this.askOS = kind => {
+      const done = () => { an(ios, [{ opacity: 0 }], 200, 0, E.in); ios.classList.remove('on'); this.jGo(this.jIdx + 1); };
+      const b = (label, bold) => { const e = h('button', bold ? 'b' : null, label); e.type = 'button'; e.onclick = () => { manual(); done(); }; return e; };
+      this.osDone = done;
+      if (kind === 'loc') box.replaceChildren(h('h4', null, 'Allow “Riders Club” to use your location?'),
+        h('p', null, 'Riders Club uses your location to plan routes and guide you on the road.'),
+        b('Allow Once'), b('Allow While Using App', true), b('Don’t Allow'));
+      else box.replaceChildren(h('h4', null, '“Riders Club” Would Like to Send You Notifications'),
+        h('p', null, 'Notifications may include alerts, sounds and icon badges. These can be configured in Settings.'),
+        h('div', 'row', b('Don’t Allow'), b('Allow', true)));
+      ios.classList.add('on');
+      an(ios, [{ opacity: 0 }, { opacity: 1 }], 220, 0, E.out);
+      an(box, [{ transform: 'scale(1.12)', opacity: 0 }, { transform: 'none', opacity: 1 }], 300, 0, E.out);
+    };
+    this.iosTap = () => { const bb = box.querySelector('.b'); if (bb) an(bb, [{ background: 'rgba(0,0,0,.08)' }, { background: 'rgba(0,0,0,0)' }], 300, 0, E.out); if (this.osDone) this.osDone(); };
+    this.closeOS = () => { ios.classList.remove('on'); ios.getAnimations().forEach(a => a.cancel()); ios.style.opacity = 0; };
+
     // --- 3. Garage: one screen, progress runs 0 → 100, then welcome
     const pg = page();
     const NS = 'http://www.w3.org/2000/svg', R = 155.2, CIRC = 2 * Math.PI * R;
@@ -880,7 +1005,7 @@ class Demo {
     ph.append(pA, pB, ok);
     const gh = at(h('h2', 'jt h', 'Getting your garage ready...'), 20, 520);
     const gp = at(h('p', 'jt p', '0% done. This takes a few seconds.'), 20, 559);
-    const items = ['Account created', 'Honda NT1100 added', 'Ride options'].map(t => {
+    const items = ['Account created', 'Honda NT1100 added', 'Setting up your home feed'].map(t => {
       const ic = h('span', 'ic'); const done = img('j/icon-circle-check'), pend = img('j/icon-circle-dashed');
       pend.className = 'pend'; done.style.opacity = 0; ic.append(pend, done);
       const label = h('span', null, t); return { row: h('div', null, ic, label), done, pend, label };
@@ -894,22 +1019,39 @@ class Demo {
     const top = this.jtop = h('div', 'jtop');
     const back = h('div', 'abs back', img('common/back', 16, 16)); back.setAttribute('role', 'button'); back.setAttribute('aria-label', 'Back');
     back.onclick = () => { manual(); this.jBack(); };
-    this.jdots = [h('i', 'on'), h('i')];
-    top.append(back, h('div', 'jpager', ...this.jdots));
-    jw.append(top);
-    this.jpages = [pu, pm, pg];
+    this.jdots = [h('i', 'on'), h('i'), h('i'), h('i')];
+    const jskip = this.jskip = h('div', 'skip', 'Skip'); jskip.setAttribute('role', 'button');
+    jskip.onclick = () => { manual(); this.jGo(this.jIdx + 1); };
+    top.append(back, h('div', 'jpager', ...this.jdots), jskip);
+    jw.append(top, ios);
+    this.jpages = [pu, pm, pl, pn, pg];
+    // home, revealed under the success screen once the garage is ready
+    const home = this.jhome = h('div', 'jhome', img('j/home-flat'));
+    home.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
+    jw.prepend(home);
+    this.toHome = (t = 0) => {
+      const g = this.jpages[4];
+      const z = this.jz = (this.jz || 1) + 2; home.style.visibility = 'visible'; home.style.zIndex = z - 1; g.style.zIndex = z;
+      an(g, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { transform: 'translateY(6%) scale(.86)', borderRadius: '44px', opacity: 0 }], 620, t, E.inout);
+      an(g.querySelector('.ringph'), [{ transform: 'none' }, { transform: 'scale(1.2)' }], 620, t, E.inout);
+      an(home, [{ transform: 'scale(1.08)', filter: 'blur(8px) brightness(.85)' }, { transform: 'none', filter: 'none' }], 760, t, E.out);
+      this.jIdx = 5; this.jtop.style.pointerEvents = 'none';
+    };
     this.jIdx = -1;
     C.append(jw);
   }
   jSetTop(k, t = 0) {
-    const vis = k >= 0 && k < 2 ? 1 : 0;
-    this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 1)); d.classList.toggle('done', n < Math.min(k, 1)); });
+    const vis = k >= 0 && k < 4 ? 1 : 0;
+    this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 3)); d.classList.toggle('done', n < Math.min(k, 3)); });
+    an(this.jskip, [{ opacity: k === 2 || k === 3 ? 1 : 0 }], 260, t, E.out);
+    this.jskip.style.pointerEvents = k === 2 || k === 3 ? 'auto' : 'none';
     an(this.jtop, [{ opacity: vis }], 260, t, E.out);
     this.jtop.style.pointerEvents = vis ? 'auto' : 'none';
   }
   // push (dir 1) or pop (dir -1) between journey pages; k = -1 leaves the journey
   jGo(k, { instant = false, t = 0 } = {}) {
-    const from = this.jIdx; if (k === from) return;
+    let from = this.jIdx; if (k === from) return;
+    if (from === 5) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jpages[4].getAnimations().forEach(x => x.cancel()); from = 4; }
     const dir = k > from ? 1 : -1, d = instant ? 1 : 520;
     this.jIdx = k;
     this.jw.style.pointerEvents = k >= 0 ? 'auto' : 'none';
@@ -922,17 +1064,19 @@ class Demo {
         { transform: 'none', filter: 'none' }], d, t, E.inout);
     }
     this.jSetTop(k, instant ? 0 : t + 120);
-    if (k === 2) this.runGarage(instant ? 0 : t + 420);
+    if (k === 2) this.locAnim(instant ? 0 : t + 300);
+    if (k === 3) this.notifAnim(instant ? 0 : t + 300);
+    if (k === 4) this.runGarage(instant ? 0 : t + 420);
   }
   jBack() {
-    if (this.jIdx === 2) return; // the garage screen has no back
+    if (this.jIdx >= 4) return; // the garage and home screens have no back
     if (this.jIdx > 0) this.jGo(this.jIdx - 1);
     else { this.jGo(-1); this.idx = 3; this.setSteps(); }
   }
   runGarage(t) {
     const g = this.garage, D = 3600;
     g.items[1].label.textContent = this.moto.model + ' added';
-    const drv = this.jpages[2].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
+    const drv = this.jpages[4].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
     const marks = [.3, .66, 1];
     let last = -1, doneFlag = false, ticked = [false, false, false];
     const tick = n => { ticked[n] = true; const it = g.items[n];
@@ -940,6 +1084,8 @@ class Demo {
       an(it.pend, [{ opacity: 0 }], 160, 0, E.in); };
     const finish = () => {
       doneFlag = true;
+      const tk = this.homeTok = (this.homeTok || 0) + 1;
+      setTimeout(() => { if (tk === this.homeTok && this.jIdx === 4) this.toHome(); }, 1700 * SPEED);
       an(g.arc, [{ stroke: '#b1cff1' }, { stroke: '#b9f8cf' }], 600, 0, E.out);
       an(g.pB, [{ opacity: 0 }, { opacity: 1 }], 600, 0, E.out);
       an(g.ok, [{ opacity: 0, transform: 'scale(.3) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 640, 160, E.spring);
@@ -996,6 +1142,8 @@ class Demo {
     this.pickTok = (this.pickTok || 0) + 1;
     if (this.clearName) this.clearName();
     if (this.clearMoto) this.clearMoto();
+    if (this.closeOS) this.closeOS();
+    if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jpages[4].getAnimations().forEach(a => a.cancel()); }
     if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; this.jpages.forEach(p => { p.style.zIndex = ''; }); }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
@@ -1578,7 +1726,23 @@ async function loop() {
       demos.forEach(d => d.tapHint(215, 872));
       await sleep(300, tok);
       demos.forEach(d => d.jGo(2));
-      await sleep(6200, tok);
+      await sleep(2800, tok);
+      demos.forEach(d => d.tapHint(215, 872));
+      await sleep(300, tok);
+      demos.forEach(d => d.askOS('loc'));
+      await sleep(1400, tok);
+      demos.forEach(d => d.tapHint(215, 528));
+      await sleep(300, tok);
+      demos.forEach(d => d.iosTap());
+      await sleep(2600, tok);
+      demos.forEach(d => d.tapHint(215, 872));
+      await sleep(300, tok);
+      demos.forEach(d => d.askOS('notif'));
+      await sleep(1400, tok);
+      demos.forEach(d => d.tapHint(283, 532));
+      await sleep(300, tok);
+      demos.forEach(d => d.iosTap());
+      await sleep(8600, tok);
       await Promise.all(demos.map(d => d.fadeScreen()));
     }
   } catch (e) { /* stopped */ }
