@@ -80,7 +80,7 @@ button{font:inherit;color:inherit}
 .jt.h{font-size:24px;line-height:32px;font-weight:600;color:var(--ink)}
 .jt.p{font-size:16px;line-height:24px;color:var(--muted)}
 .field{position:absolute;left:20px;width:390px;height:56px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;display:flex;align-items:center;gap:8px;padding:0 20px}
-.field.focus{border:2px solid #6a97ca;box-shadow:0 0 0 4px #dcecfe;padding:0 19px}
+.field.focus{border:2px solid #a9c8ec;box-shadow:0 0 0 3px #d6e6f8;padding:0 19px}
 .field input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;line-height:24px;color:var(--ink);padding:0;user-select:text;-webkit-user-select:text;cursor:text}
 .field img,.jlist img,.jcheck img{position:static !important}
 .field .clr{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
@@ -91,7 +91,7 @@ button{font:inherit;color:inherit}
 .uspin{width:14px;height:14px;border-radius:50%;border:2px solid #dcecfe;border-top-color:#6a97ca;animation:spin .7s linear infinite}
 .field input::placeholder{color:#8a96a3}
 .btn.dark.off{background:#c5ccd3;cursor:default}
-.jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #d5dbe3;border-radius:16px;overflow:hidden auto;background:#fff;overscroll-behavior:contain;scrollbar-width:none}
+.jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #c5ccd3;border-radius:16px;overflow:hidden auto;background:#fff;overscroll-behavior:contain;scrollbar-width:none}
 .jlist::-webkit-scrollbar{display:none}
 .mbody{left:0;top:0;width:430px;height:932px}
 .jempty{position:absolute;left:20px;width:390px;padding:12px 20px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -121,18 +121,21 @@ button{font:inherit;color:inherit}
 .jrow.sel .radio{border:2px solid #b1cff1}
 .jrow.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:99px;background:#6a97ca}
 .years{overflow:hidden;height:0}
-.jrow.sel .years{height:244px}
+.jrow.sel .years{height:248px}
 .mphoto{position:relative;margin-top:16px;height:140px;border:1.5px dashed #d5dbe3;border-radius:12px;background:#fafbfc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;cursor:pointer}
 .mphoto .cam{width:64px;height:64px;border-radius:50%;background:#f1f3f5;display:grid;place-items:center}
 .mphoto .cam img{position:static !important;width:24px;height:24px}
-.mphoto u{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);text-underline-offset:3px}
+.mphoto u{font-size:16px;line-height:20px;font-weight:500;color:var(--ink);text-underline-offset:3px}
 .mphoto.has{border:0}
 .mphoto>img.ph{position:absolute !important;inset:0;width:100%;height:100%;object-fit:cover}
 .mphoto .chg{position:absolute;right:8px;bottom:8px;height:28px;padding:0 10px;border-radius:999px;background:rgba(16,31,48,.78);color:#fff;font-size:13px;line-height:28px;font-weight:500}
-.years .all{height:32px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0 0 0 4px}
-.years .lab{display:block;font-size:14px;line-height:20px;font-weight:500;margin:20px 0 12px}
-.years .chips{display:flex;gap:8px}
-.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font:inherit;font-size:14px;line-height:20px;color:var(--ink);cursor:pointer}
+.years .all{height:32px;border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0 0 0 4px}
+.years .lab{display:block;font-size:16px;line-height:24px;font-weight:400;margin:20px 0 12px}
+.years .chips{display:flex;gap:8px;align-items:center}
+.years .chips>*{flex:none;white-space:nowrap}
+.years .chips .all{margin-left:2px;padding:0}
+.years .all span{display:inline-block;text-decoration:none}
+.chip{height:32px;padding:0 11px;border-radius:999px;border:1px solid #d5dbe3;background:#fff;font:inherit;font-size:16px;line-height:20px;color:var(--ink);cursor:pointer}
 .chip.on{background:#6a97ca;border-color:#6a97ca;color:#fff}
 .jnone{padding:20px 16px;font-size:14px;color:var(--muted);text-align:center}
 .jfoot{position:absolute;left:20px;margin:0;width:390px;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
@@ -815,7 +818,7 @@ class Demo {
     const openYears = m => {
       const r = list.querySelector(`[data-model="${m}"]`); if (!r) return;
       const y = r.querySelector('.years');
-      an(y, [{ height: '0px', opacity: 0 }, { height: '244px', opacity: 1 }], 360, 0, E.out);
+      an(y, [{ height: '0px', opacity: 0 }, { height: '248px', opacity: 1 }], 360, 0, E.out);
       an(r.querySelector('.radio'), [{ transform: 'scale(.6)' }, { transform: 'none' }], 300, 0, E.spring);
       setTimeout(() => { const lt = list.getBoundingClientRect(), rt = r.getBoundingClientRect();
         if (rt.bottom > lt.bottom) list.scrollBy({ top: rt.bottom - lt.bottom + 8, behavior: 'smooth' }); }, 420 * SPEED);
@@ -836,7 +839,7 @@ class Demo {
         const photo = h('div', 'mphoto' + (sel && this.moto.photo ? ' has' : ''));
         photo.setAttribute('role', 'button');
         if (sel && this.moto.photo) { const pi = img('j/moto-ring'); pi.className = 'ph'; photo.append(pi, h('span', 'chg', 'Change Photo')); }
-        else photo.append(h('span', 'cam', img('j/icon-camera')), h('u', null, 'Add a Photo'));
+        else photo.append(h('span', 'cam', img('j/icon-camera')), h('u', null, 'Add Photo'));
         photo.onclick = e => { e.stopPropagation(); manual(); this.moto.photo = true; render(); };
         const all = h('button', 'all', 'See All', h('span', null, '→')); all.type = 'button';
         all.onclick = e => { e.stopPropagation(); this.toast('All years open here'); };
