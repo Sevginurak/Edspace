@@ -792,10 +792,10 @@ class Demo {
 
     // --- 1. Username
     const pu = page();
-    const uh = at(h('h2', 'jt h', 'What’s your username?'), 20, 144);
-    const up = at(h('p', 'jt p', 'Choose a username for your profile.'), 20, 184);
+    const uh = at(h('h2', 'jt h', 'What’s your rider name?'), 20, 144);
+    const up = at(h('p', 'jt p', 'Choose a rider name for your profile.'), 20, 184);
     const uf = at(h('label', 'field'), 20, 232);
-    const ui = h('input'); ui.value = ''; ui.placeholder = 'username'; ui.inputMode = 'none'; ui.setAttribute('aria-label', 'Username'); ui.autocomplete = 'off'; ui.spellcheck = false;
+    const ui = h('input'); ui.value = ''; ui.placeholder = 'ridername'; ui.inputMode = 'none'; ui.setAttribute('aria-label', 'Rider name'); ui.autocomplete = 'off'; ui.spellcheck = false;
     uf.append(h('span', 'atsign', '@'), ui);
     ui.addEventListener('input', () => { if (ui.value.includes('@')) ui.value = ui.value.replace(/@/g, ''); });
     const uhelp = at(h('div', 'helper'), 20, 296);
@@ -823,7 +823,7 @@ class Demo {
       if (!uhelp.querySelector('.uspin')) helper('wait', h('span', 'uspin'), 'Checking availability…');
       checkT = setTimeout(() => {
         if (tok !== checkTok) return;
-        helper('', img('j/icon-check-circle-success', 16, 16), 'Username is available.');
+        helper('', img('j/icon-check-circle-success', 16, 16), 'Rider name is available.');
         ucta.classList.remove('off');
       }, 900 * SPEED);
     };
@@ -1069,31 +1069,32 @@ class Demo {
     const top = this.jtop = h('div', 'jtop');
     const back = h('div', 'abs back', img('common/back', 16, 16)); back.setAttribute('role', 'button'); back.setAttribute('aria-label', 'Back');
     back.onclick = () => { manual(); this.jBack(); };
-    this.jdots = [h('i', 'on'), h('i'), h('i'), h('i')];
+    this.jdots = [h('i', 'on'), h('i'), h('i')];
     const jskip = this.jskip = h('div', 'skip', 'Skip'); jskip.setAttribute('role', 'button');
     jskip.onclick = () => { manual(); this.jGo(this.jIdx + 1); };
     top.append(back, h('div', 'jpager', ...this.jdots), jskip);
     jw.append(top, ios);
-    this.jpages = [pu, pm, pl, pn, pg];
+    pn.remove(); // notifications step is out of the journey (kept in code for now)
+    this.jpages = [pu, pm, pl, pg];
     // home, revealed under the success screen once the garage is ready
     const home = this.jhome = h('div', 'jhome', img('j/home-flat'));
     home.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
     jw.prepend(home);
     this.toHome = (t = 0) => {
-      const g = this.jpages[4];
+      const g = this.jpages[3];
       const z = this.jz = (this.jz || 1) + 2; home.style.visibility = 'visible'; home.style.zIndex = z - 1; g.style.zIndex = z;
       an(g, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { transform: 'translateY(6%) scale(.86)', borderRadius: '44px', opacity: 0 }], 620, t, E.inout);
       an(g.querySelector('.ringph'), [{ transform: 'none' }, { transform: 'scale(1.2)' }], 620, t, E.inout);
       an(home, [{ transform: 'scale(1.08)', filter: 'blur(8px) brightness(.85)' }, { transform: 'none', filter: 'none' }], 760, t, E.out);
-      this.jIdx = 5; this.jtop.style.pointerEvents = 'none';
+      this.jIdx = 4; this.jtop.style.pointerEvents = 'none';
     };
     this.jIdx = -1;
     C.append(jw);
   }
   jSetTop(k, t = 0) {
-    const vis = k >= 0 && k < 4 ? 1 : 0;
-    this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 3)); d.classList.toggle('done', n < Math.min(k, 3)); });
-    const sk = k >= 1 && k < 4 ? 1 : 0; // no Skip on the username step
+    const vis = k >= 0 && k < 3 ? 1 : 0;
+    this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 2)); d.classList.toggle('done', n < Math.min(k, 2)); });
+    const sk = k >= 1 && k < 3 ? 1 : 0; // no Skip on the username step
     an(this.jskip, [{ opacity: sk }], 260, t, E.out);
     this.jskip.style.pointerEvents = sk ? 'auto' : 'none';
     an(this.jtop, [{ opacity: vis }], 260, t, E.out);
@@ -1103,7 +1104,7 @@ class Demo {
   jGo(k, { instant = false, t = 0 } = {}) {
     let from = this.jIdx; if (k === from) return;
     if (from === 0 && this.closeNameKb) this.closeNameKb();
-    if (from === 5) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jpages[4].getAnimations().forEach(x => x.cancel()); from = 4; }
+    if (from === 4) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jpages[3].getAnimations().forEach(x => x.cancel()); from = 3; }
     const dir = k > from ? 1 : -1, d = instant ? 1 : 520;
     this.jIdx = k;
     this.jw.style.pointerEvents = k >= 0 ? 'auto' : 'none';
@@ -1117,18 +1118,17 @@ class Demo {
     }
     this.jSetTop(k, instant ? 0 : t + 120);
     if (k === 2) this.locAnim(instant ? 0 : t + 300);
-    if (k === 3) this.notifAnim(instant ? 0 : t + 300);
-    if (k === 4) this.runGarage(instant ? 0 : t + 420);
+    if (k === 3) this.runGarage(instant ? 0 : t + 420);
   }
   jBack() {
-    if (this.jIdx >= 4) return; // the garage and home screens have no back
+    if (this.jIdx >= 3) return; // the garage and home screens have no back
     if (this.jIdx > 0) this.jGo(this.jIdx - 1);
     else { this.jGo(-1); this.idx = 3; this.setSteps(); }
   }
   runGarage(t) {
     const g = this.garage, D = 3600;
     g.items[1].label.textContent = (this.moto.model || 'Honda NT1100') + ' added';
-    const drv = this.jpages[4].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
+    const drv = this.jpages[3].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
     const marks = [.3, .66, 1];
     let last = -1, doneFlag = false, ticked = [false, false, false];
     const tick = n => { ticked[n] = true; const it = g.items[n];
@@ -1137,7 +1137,7 @@ class Demo {
     const finish = () => {
       doneFlag = true;
       const tk = this.homeTok = (this.homeTok || 0) + 1;
-      setTimeout(() => { if (tk === this.homeTok && this.jIdx === 4) this.toHome(); }, 1700 * SPEED);
+      setTimeout(() => { if (tk === this.homeTok && this.jIdx === 3) this.toHome(); }, 1700 * SPEED);
       an(g.arc, [{ stroke: '#b1cff1' }, { stroke: '#b9f8cf' }], 600, 0, E.out);
       an(g.pB, [{ opacity: 0 }, { opacity: 1 }], 600, 0, E.out);
       an(g.ok, [{ opacity: 0, transform: 'scale(.3) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 640, 160, E.spring);
@@ -1198,7 +1198,7 @@ class Demo {
     if (this.clearName) this.clearName();
     if (this.clearMoto) this.clearMoto();
     if (this.closeOS) this.closeOS();
-    if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jpages[4].getAnimations().forEach(a => a.cancel()); }
+    if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jpages[3].getAnimations().forEach(a => a.cancel()); }
     if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; this.jpages.forEach(p => { p.style.zIndex = ''; }); }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
@@ -1759,10 +1759,7 @@ const BEATS = [
   async tok => { demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.jGo(2)); await sleep(2800, tok); },
   async tok => {
     demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.askOS('loc')); await sleep(1400, tok);
-    demos.forEach(d => d.tapHint(215, 528)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(2600, tok); },
-  async tok => {
-    demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.askOS('notif')); await sleep(1400, tok);
-    demos.forEach(d => d.tapHint(283, 532)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(8600, tok); },
+    demos.forEach(d => d.tapHint(215, 528)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(8600, tok); },
   async tok => { await Promise.all(demos.map(d => d.fadeScreen())); },
 ];
 // where a phone is in the script: the beat to run next, after the others have caught up with it
@@ -1770,7 +1767,7 @@ function resumePoint(d) {
   if (d.idx >= 0 && d.idx <= 2) return d.idx + 1;
   if (d.idx === 3) return 4;
   if (d.idx === G) return 5;
-  if (d.idx === J) return [6, 8, 10, 11, 11, 12][Math.max(0, d.jIdx)];
+  if (d.idx === J) return [6, 8, 10, 11, 11][Math.max(0, d.jIdx)];
   return 0;
 }
 // bring every other phone to the lead phone's screen
@@ -1781,7 +1778,7 @@ async function catchUp(lead, tok) {
     if (i !== J) { if (d.idx !== i) d.go(i); return; }
     if (k >= 2 && !(d.moto && d.moto.model)) d.moto = { model: 'Honda NT1100', year: '2024' };
     if (d.idx === J && d.jIdx === k) return;
-    if (d.idx === J && d.jIdx >= 0 && d.jIdx < 4 && k < 4) { d.jGo(k); return; }
+    if (d.idx === J && d.jIdx >= 0 && d.jIdx < 3 && k < 3) { d.jGo(k); return; }
     d.reset(); d.enter(J); if (k > 0) d.jGo(k, { instant: true });
   });
   await sleep(1400, tok);
@@ -1793,9 +1790,8 @@ async function loop(lead) {
     let b = 0;
     if (lead && lead.idx >= 0) {
       b = resumePoint(lead);
-      if (b === 11 && lead.jIdx === 4) b = 12; // the garage finishes on its own; fade once it has
       await catchUp(lead, tok);
-      if (lead.jIdx === 4) await sleep(4200, tok);
+      if (lead.jIdx === 3) await sleep(4200, tok); // the garage finishes on its own; fade once it has
     }
     for (;;) {
       for (; b < BEATS.length; b++) await BEATS[b](tok);
