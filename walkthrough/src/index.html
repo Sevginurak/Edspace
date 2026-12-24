@@ -878,7 +878,7 @@ class Demo {
       an(y, [{ height: '0px', opacity: 0 }, { height: '248px', opacity: 1 }], 360, 0, E.out);
       an(r.querySelector('.radio'), [{ transform: 'scale(.6)' }, { transform: 'none' }], 300, 0, E.spring);
       setTimeout(() => { const lt = list.getBoundingClientRect(), rt = r.getBoundingClientRect();
-        if (rt.bottom > lt.bottom) list.scrollBy({ top: rt.bottom - lt.bottom + 8, behavior: 'smooth' }); }, 420 * SPEED);
+        if (rt.bottom > lt.bottom) list.scrollBy({ top: rt.bottom - lt.bottom + 8, behavior: 'smooth' }); placeFoot(); }, 420 * SPEED);
     };
     const render = () => {
       const q = mi.value.trim().toLowerCase();
@@ -937,8 +937,11 @@ class Demo {
     const fit = () => {
       const top = 304 - (kbOpen ? 112 : 0), bottom = kbOpen ? 932 - KB_H - 12 : 800;
       list.style.maxHeight = (bottom - top - (kbOpen ? 0 : 52)) + 'px';
-      requestAnimationFrame(() => { mfoot.style.top = (304 + list.offsetHeight + 20) + 'px'; });
+      requestAnimationFrame(placeFoot);
     };
+    // "Not listed?" sits under the list; follow its real height, also while a row opens or closes
+    const placeFoot = () => { mfoot.style.top = (304 + list.offsetHeight + 20) + 'px'; };
+    if (window.ResizeObserver) new ResizeObserver(placeFoot).observe(list);
     const typeCh = ch => { mi.value += ch; render(); };
     const mkb = makeKb(typeCh, () => { mi.value = mi.value.slice(0, -1); render(); }, 'search', () => { kbShow(false); mi.blur(); });
     const kb = mkb.kb; this.kbKeys = mkb.keys;
