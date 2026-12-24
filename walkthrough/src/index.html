@@ -1006,7 +1006,7 @@ class Demo {
     // --- 4. Notification permission: ride guidance on the lock screen
     const pn = page();
     const lock = h('div', 'lock');
-    const bg = img('common/photo-plan'); bg.className = 'bg';
+    const bg = img('j/notif-bg'); bg.className = 'bg';
     const ncard = (title, body, time, y, cls) => { const c = h('div', 'ncard' + (cls ? ' ' + cls : ''), img('common/logo'),
       h('div', 'tx', h('div', 'hd', h('b', null, title), h('span', null, time)), h('div', 'bd', body))); c.style.top = y + 'px'; return c; };
     const n2 = ncard('Ride shared', 'Muhammed has shared a ride with you!', '5m ago', 204, 'behind');
