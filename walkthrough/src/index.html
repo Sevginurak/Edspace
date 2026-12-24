@@ -1345,7 +1345,7 @@ function buildB(dm) {
 
   { // Record
     const l = layer();
-    const ph = globe(photo('common/photo-record', 73, 28, 284));
+    const ph = globe(photo('common/ride-record', 73, 28, 284));
     const r = svg('b/route-record', 0, 0, 430, 340);
     const [tr, arc, dot] = paths(r); tr.remove(); dot.style.opacity = 0;
     const flag = marker('common/flag', 336.04, 224.05, { blue: true });
@@ -1362,7 +1362,7 @@ function buildB(dm) {
   }
   { // Plan
     const l = layer();
-    const ph = globe(photo('common/photo-plan', 73, 28, 284));
+    const ph = globe(photo('common/ride-plan', 73, 28, 284));
     const r = svg('b/route-plan', 0, 0, 430, 340);
     const [tr, dashed, dot] = paths(r); tr.remove(); dot.style.opacity = 0;
     const fuel = marker('common/fuel', 42.8, 87.31);
@@ -1380,7 +1380,7 @@ function buildB(dm) {
   }
   { // Together
     const l = layer();
-    const ph = globe(photo('common/photo-together', 73, 28, 284));
+    const ph = globe(photo('common/ride-together', 73, 28, 284));
     const r = svg('b/route-together', 0, 0, 430, 340);
     const [tr, left, right] = paths(r); tr.remove();
     prep(left); prep(right);
@@ -1578,7 +1578,7 @@ function buildD(dm) {
     const l = layer();
     const r = svg('d/route-record', 0, 0, 430, 340);
     const route = prep(paths(r)[0]);
-    const ph = photo('common/photo-record', 81, 36, 268, 6);
+    const ph = photo('common/ride-record', 81, 36, 268, 6);
     const st = svg('d/start', 34, 290, 20, 20); st.classList.add('it');
     const flag = marker('common/flag', 364, 178, { blue: true });
     const km = pill('route', '128 km', 32, 57);
@@ -1595,7 +1595,7 @@ function buildD(dm) {
     const l = layer();
     const r = svg('d/route-plan', 0, 0, 430, 340);
     const ds = splitDashes(paths(r)[0], 40, 296);
-    const ph = photo('common/photo-plan', 81, 36, 268, 6);
+    const ph = photo('common/ride-plan', 81, 36, 268, 6);
     const nav = marker('common/navigation', 18, 268, { blue: true });
     const fuel = marker('common/fuel', 28, 98);
     const coffee = marker('common/coffee', 302, 4);
@@ -1618,7 +1618,7 @@ function buildD(dm) {
     const b = full.cloneNode(); b.setAttribute('d', `M${apex}C${c2}`);
     full.replaceWith(a, b);
     prep(a); prep(b);
-    const ph = photo('common/photo-together', 81, 36, 268, 6);
+    const ph = photo('common/ride-together', 81, 36, 268, 6);
     const pin = marker('common/map-pin', 189, -30, { blue: true, size: 52, isz: 23 });
     const dk = rider('DK', 18, 228), ma = rider('MA', 44, 74), ey = rider('EY', 370, 228);
     const time = pill('clock', '09:30', 323.5, 57);
