@@ -1105,7 +1105,7 @@ class Demo {
   jSetTop(k, t = 0) {
     const vis = k >= 0 && k < 3 ? 1 : 0;
     this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 2)); d.classList.toggle('done', n < Math.min(k, 2)); });
-    const sk = k >= 1 && k < 3 ? 1 : 0; // no Skip on the username step
+    const sk = k === 1 ? 1 : 0; // Skip only on the motorcycle step
     an(this.jskip, [{ opacity: sk }], 260, t, E.out);
     this.jskip.style.pointerEvents = sk ? 'auto' : 'none';
     an(this.jtop, [{ opacity: vis }], 260, t, E.out);
