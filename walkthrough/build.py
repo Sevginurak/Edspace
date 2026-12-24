@@ -4,6 +4,7 @@
 Usage: python3 walkthrough/build.py
 Output: walkthrough/walkthrough-animations.html (side by side, autoplay)
         walkthrough/walkthrough-prototype.html (one phone at a time, interactive)
+        walkthrough/prototype-<alternative>.html (one alternative, full screen, for phones)
 """
 import base64
 import json
@@ -56,7 +57,18 @@ def main() -> None:
                  "<title>Riders Club — Walkthrough prototypes</title>")
         .replace(META_ANIM, META_PROTO)
     )
-    for name, text in (("walkthrough-animations.html", html), ("walkthrough-prototype.html", proto)):
+    outs = [("walkthrough-animations.html", html), ("walkthrough-prototype.html", proto)]
+    # one full-screen file per alternative, for opening on a phone: no frame, status bar or home indicator
+    for key, slug, title in (("b", "route-ring", "Route ring"), ("c", "location-pin", "Location pin"), ("d", "on-the-map", "On the map")):
+        full = (
+            proto.replace("/*@FULL@*/''", f"'{key}'")
+            .replace("<title>Riders Club — Walkthrough prototypes</title>", f"<title>Riders Club — {title}</title>")
+            .replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
+                     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">'
+                     '<meta name="apple-mobile-web-app-capable" content="yes">')
+        )
+        outs.append((f"prototype-{slug}.html", full))
+    for name, text in outs:
         out = ROOT / name
         out.write_text(text)
         print(f"wrote {out.relative_to(ROOT.parent)} ({out.stat().st_size / 1024:.0f} KB)")

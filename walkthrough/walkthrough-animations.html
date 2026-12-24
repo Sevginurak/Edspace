@@ -186,6 +186,15 @@ button{font:inherit;color:inherit}
   font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
 /* prototype mode: one phone at a time, sized to the window */
 body.proto .grid{grid-template-columns:1fr;max-width:560px;padding-top:32px}
+/* full-screen single prototype: no phone frame, no status bar or home indicator, scaled to fit the viewport */
+html.full,html.full body{margin:0;height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}
+body.full{position:fixed;inset:0}
+body.full .top,body.full .alt-head,body.full .steps,body.full .desc,body.full .motion{display:none}
+body.full .grid{display:block;padding:0;margin:0;max-width:none}
+body.full .device-wrap{position:fixed;overflow:hidden;width:auto;height:auto}
+body.full .device{padding:0;background:none;border-radius:0;box-shadow:none;transform:scale(var(--s)) translateY(calc(-1px * var(--crop)))}
+body.full .screen{border-radius:0;cursor:default}
+body.full .time,body.full .sicons,body.full .island,body.full .homebar{display:none !important}
 body.proto .alt{display:none}
 body.proto .alt.cur{display:flex}
 body.proto .motion{display:none}
@@ -270,6 +279,7 @@ const S={"b/route-login": "<svg preserveAspectRatio=\"none\" overflow=\"visible\
 /* ================= helpers ================= */
 let SPEED = 1;
 const PROTO = /*@PROTO@*/false;
+const FULL = /*@FULL@*/''; // set to an alternative's key to build it alone, full screen
 const E = {
   out: 'cubic-bezier(.22,1,.36,1)',
   inout: 'cubic-bezier(.65,0,.35,1)',
@@ -1703,11 +1713,22 @@ const demos = [
     motion: 'The camera glides across the map to the next spot. The photo opens out of the map, then the route and stops arrive around it.',
     visTop: 222, visH: 340, pagerTop: 586, introTop: 618, build: buildD,
   }),
-];
+].filter(d => !FULL || d.key === FULL);
 const grid = document.getElementById('grid');
+if (FULL) { document.documentElement.classList.add('full'); document.body.classList.add('full'); }
 demos.forEach(d => d.mount(grid));
 
+// full screen: show the screen from just under the status bar to just above the home indicator
+const CROP_TOP = 40, CROP_H = 908 - 40;
 function fit() {
+  if (FULL) {
+    const s = Math.min(innerWidth / 430, innerHeight / CROP_H);
+    const root = document.documentElement.style;
+    root.setProperty('--s', s.toFixed(4)); root.setProperty('--crop', CROP_TOP);
+    const w = demos[0].wrap.querySelector('.device-wrap') || demos[0].wrap;
+    Object.assign(w.style, { width: 430 * s + 'px', height: CROP_H * s + 'px', left: (innerWidth - 430 * s) / 2 + 'px', top: (innerHeight - CROP_H * s) / 2 + 'px' });
+    return;
+  }
   if (PROTO) {
     const top = document.querySelector('.top').getBoundingClientRect().height;
     const s = Math.max(.32, Math.min(1, (innerHeight - top - (innerWidth < 620 ? 90 : 150)) / 952, (innerWidth - 32) / 450));
@@ -1824,7 +1845,12 @@ addEventListener('keydown', e => {
   if (PROTO) return;
   if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playBtn.click(); }
 });
-if (PROTO) {
+if (FULL) {
+  ctl.auto = false;
+  demos[0].sec.classList.add('cur');
+  demos[0].screen.setAttribute('aria-label', `${demos[0].name}: interactive onboarding`);
+  demos[0].reset(); demos[0].enter(0); fit();
+} else if (PROTO) {
   ctl.auto = false;
   document.body.classList.add('proto');
   document.querySelector('.top h1').textContent = 'Walkthrough prototypes';
