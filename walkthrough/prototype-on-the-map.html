@@ -1864,7 +1864,7 @@ addEventListener('keydown', e => {
   if (PROTO) return;
   if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playBtn.click(); }
 });
-if (FULL === 'b') document.body.classList.add('bignav');
+if (FULL) document.body.classList.add('bignav');
 if (FULL) {
   ctl.auto = false;
   demos[0].sec.classList.add('cur');
