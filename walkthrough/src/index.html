@@ -133,6 +133,7 @@ button{font:inherit;color:inherit}
 .btn.dark.off{background:#c5ccd3;cursor:default}
 /* email path */
 .jt.p b{font-weight:600}
+.jt.p.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ocells{position:absolute;display:flex;justify-content:space-between;width:390px}
 .oc{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid #c5ccd3;background:#fff;display:grid;place-items:center;font-size:24px;line-height:32px;font-weight:500;color:var(--ink);box-sizing:border-box;cursor:text;transition:border-color .2s,background-color .2s}
 .oc.cur{border:2px solid #a9c8ec;box-shadow:0 0 0 3px #d6e6f8}
@@ -1059,7 +1060,7 @@ class Demo {
     const SUGGEST = '482915';
     const pc = page();
     const ch2 = at(h('h2', 'jt h', 'What’s your code?'), 20, 144);
-    const cp = at(h('p', 'jt p'), 20, 184);
+    const cp = at(h('p', 'jt p one'), 20, 184);
     const cells = at(h('div', 'ocells'), 20, 232); cells.setAttribute('role', 'group'); cells.setAttribute('aria-label', '6-digit code');
     const oc = [...Array(6)].map(() => h('div', 'oc')); cells.append(...oc);
     const cerr = at(h('div', 'helper err'), 20, 296);
@@ -1127,7 +1128,11 @@ class Demo {
     const resetCode = () => { cTok++; busy = false; code = ''; nOpen = false; setErr(false); label('Verify'); paint(); };
     pc.append(ch2, cp, cells, cerr, crow, ccta, nkb.bar, nkb.kb);
     pc._enter = t => {
-      resetCode(); cp.replaceChildren('Enter the 6-digit code sent to ', h('b', null, ei.value.trim() || 'deniz@example.com'), '.');
+      // the address, shortened: first 3 letters … domain (alp...gmail.com)
+      const [u, dom] = (ei.value.trim() || 'deniz@example.com').split('@');
+      resetCode(); cp.replaceChildren('Enter the 6-digit code sent to ', h('b', null, (u.length > 3 ? u.slice(0, 3) + '...' : u + '@') + (dom || '')), '.');
+      // one row: step the text down a little if a long domain would wrap
+      cp.style.fontSize = ''; for (let fs = 16; fs > 12 && cp.scrollWidth > cp.clientWidth; fs -= .5) cp.style.fontSize = fs - .5 + 'px';
       startTimer(); layoutCode(); openPad(true, t + 200);
     };
     pc._leave = () => { clearInterval(timer); cTok++; busy = false; nOpen = false; paint(); layoutCode(); };
@@ -1230,7 +1235,7 @@ class Demo {
       const v = ui.value.trim(), tok = ++checkTok;
       clearTimeout(checkT); ucta.classList.add('off');
       if (!v) { uhelp.replaceChildren(); return; }
-      if (!/^[a-z0-9._]{3,}$/i.test(v)) { checkT = setTimeout(() => tok === checkTok && helper('bad', 'Use at least 3 letters, numbers, dots or underscores.'), 500 * SPEED); return; }
+      if (!/^[a-z0-9._]+$/i.test(v)) { checkT = setTimeout(() => tok === checkTok && helper('bad', 'Use only letters, numbers, dots or underscores.'), 500 * SPEED); return; }
       if (!uhelp.querySelector('.uspin')) helper('wait', h('span', 'uspin'), 'Checking availability…');
       checkT = setTimeout(() => {
         if (tok !== checkTok) return;
