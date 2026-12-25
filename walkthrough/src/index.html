@@ -84,7 +84,7 @@ button{font:inherit;color:inherit}
 .fsheet .fgo{position:absolute;left:36px;right:36px;top:537px;height:50px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font:inherit;font-size:17px;line-height:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
 /* Sign Up with Apple: iOS floating sheet */
 .ascrim{left:0;top:0;width:430px;height:932px;background:rgba(0,0,0,.3);opacity:0;pointer-events:none}
-.asheet{left:16px;top:470px;width:398px;height:446px;border-radius:44px;background:rgba(236,236,241,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 12px 44px rgba(0,0,0,.2);
+.asheet{left:0;top:466px;width:430px;height:466px;border-radius:44px 44px 0 0;background:rgba(236,236,241,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 12px 44px rgba(0,0,0,.2);
   transform:translateY(120%);pointer-events:none;font-family:-apple-system,system-ui,'Noto Sans',sans-serif;color:#000;text-align:left}
 .asheet h4{position:absolute;left:24px;top:28px;margin:0;font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.2px}
 .asheet .ax{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.75);display:grid;place-items:center;cursor:pointer;color:#1c1c1e;padding:0}
@@ -839,7 +839,7 @@ class Demo {
     const mailCard = h('div', 'acard', share, hide); mailCard.style.top = '232px';
     const go = this.agoBtn = h('button', 'ago', 'Continue'); go.type = 'button';
     go.onclick = () => { manual(); this.appleContinue(); };
-    sh.append(h('h4', null, 'Sign Up with Apple'), x, app, nameCard, mailCard, go);
+    sh.append(h('h4', null, 'Sign Up with Apple'), x, app, nameCard, mailCard, go, at(h('div', 'abs homebar'), 151, 454, 128, 4));
     sh.querySelectorAll('.aic svg').forEach(v => v.setAttribute('fill', '#000'));
     C.append(scrim, sh);
     this.buildFacebook(C);
@@ -2232,7 +2232,7 @@ const FLOWS = {
   apple: [
     { at: 'login', run: async tok => {
       T(215, 636); await sleep(300, tok); demos.forEach(d => d.openApple()); await sleep(1900, tok);
-      T(215, 866); await sleep(300, tok); demos.forEach(d => d.appleContinue()); await sleep(2000, tok); } },
+      T(215, 863); await sleep(300, tok); demos.forEach(d => d.appleContinue()); await sleep(2000, tok); } },
     ...TAIL, ...MOTO_LOC,
   ],
   facebook: [
