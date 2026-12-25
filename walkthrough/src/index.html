@@ -91,6 +91,31 @@ button{font:inherit;color:inherit}
 .uspin{width:14px;height:14px;border-radius:50%;border:2px solid #dcecfe;border-top-color:#6a97ca;animation:spin .7s linear infinite}
 .field input::placeholder{color:#8a96a3}
 .btn.dark.off{background:#c5ccd3;cursor:default}
+/* email path */
+.jt.p b{font-weight:600}
+.ocells{position:absolute;display:flex;justify-content:space-between;width:390px}
+.oc{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid #c5ccd3;background:#fff;display:grid;place-items:center;font-size:24px;line-height:32px;font-weight:500;color:var(--ink);box-sizing:border-box;cursor:text;transition:border-color .2s,background-color .2s}
+.oc.cur{border:2px solid #a9c8ec;box-shadow:0 0 0 3px #d6e6f8}
+.oc.cur::after{content:'';position:absolute;left:50%;top:15px;width:1.5px;height:24px;margin-left:-1px;background:#6a97ca;animation:blink 1s steps(1) infinite}
+.oc.err{border-color:#e7000b;background:#fef2f2}
+.helper.err{color:#e7000b;font-size:14px;line-height:20px}
+@keyframes blink{50%{opacity:0}}
+.crow{position:absolute;width:390px;display:flex;justify-content:space-between;align-items:center;font-size:14px;line-height:20px;color:var(--muted)}
+.crow .ct{font-size:16px;line-height:24px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.crow button{border:0;background:none;padding:0;font:inherit;font-size:16px;line-height:24px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.uspin.w{width:18px;height:18px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.kb.nkb{top:586px;height:346px;transform:translateY(346px);padding:24px 8px 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:50px;gap:6px;align-content:start}
+.nkb .key{height:50px;font-size:25px;border-radius:8px}
+.nkb .key.blank{background:none;box-shadow:none;pointer-events:none}
+.nkb .key.bk{background:none;box-shadow:none}
+.nkb .key.bk.down{background:#c5ccd3}
+.nbar{position:absolute;left:0;top:538px;width:430px;height:48px;background:#e6eaef;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none}
+.nbar span{font-size:12px;line-height:16px;color:var(--muted)}
+.nbar b{font-size:16px;line-height:22px;font-weight:400;color:var(--ink);letter-spacing:.5px}
+.avatar{position:absolute;border-radius:50%;overflow:hidden;cursor:pointer}
+.avatar svg,.avatar img{position:absolute !important;inset:0;width:100% !important;height:100% !important}
+.avbadge{position:absolute;border-radius:50%;background:var(--primary);border:3px solid #fff;display:grid;place-items:center;cursor:pointer;box-sizing:border-box}
+.avbadge img{position:static !important;width:18px !important;height:18px !important;filter:brightness(0) invert(1)}
 .jlist{position:absolute;left:20px;top:304px;width:390px;border:1px solid #c5ccd3;border-radius:16px;overflow:hidden auto;background:#fff;overscroll-behavior:contain;scrollbar-width:none}
 .jlist::-webkit-scrollbar{display:none}
 .mbody{left:0;top:0;width:430px;height:932px}
@@ -273,6 +298,7 @@ body.bignav .skip{height:40px;padding:0 16px;font-size:16px;line-height:24px;mar
     <button class="ctl primary" id="play"></button>
     <button class="ctl" id="restart">↺ Restart in sync</button>
     <button class="ctl" id="speed">Speed 1×</button>
+    <div class="seg" id="flow" role="group" aria-label="Sign-in path"><button type="button" data-f="email" aria-pressed="true">Email</button><button type="button" data-f="google" aria-pressed="false">Google</button></div>
   </div>
 </header>
 <main class="grid" id="grid"></main>
@@ -315,6 +341,7 @@ function at(e, x, y, w, hh) {
   if (hh != null) e.style.height = hh + 'px';
   return e;
 }
+function svgIcon(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
 function img(key, w, hh) {
   const i = document.createElement('img');
   i.src = A[key]; i.alt = ''; i.draggable = false;
@@ -699,6 +726,7 @@ class Demo {
       o.onclick = () => this.toast(o.textContent.trim().replace('Continue with ', '') + ' sign-in opens here');
     });
     this.loginOpts[0].onclick = () => { manual(); this.go(G); };
+    this.loginOpts[4].onclick = () => { manual(); if (this.idx === 3) { this.setFlow('email'); this.go(J); } };
     this.buildGoogle(C);
     this.buildJourney(C);
     this.toastEl = h('div', 'toast');
@@ -764,7 +792,7 @@ class Demo {
     b.classList.add('busy');
     await new Promise(r => setTimeout(r, 1000 * SPEED));
     if (tok !== this.pickTok || this.idx !== G) return;
-    this.closeSheet(); this.idx = J; this.setSteps();
+    this.closeSheet(); this.idx = J; this.setSteps(); this.setFlow('google');
     this.jGo(0, { t: 180 });
   }
 
@@ -784,7 +812,15 @@ class Demo {
 
     // drawn keyboard (so you can see what stays visible while typing)
     const KB_H = 336;
-    const makeKb = (type, back, goLabel, go) => {
+    const guardKb = kb => {
+      kb._t = 0;
+      const hold = e => { kb._t = performance.now(); if (e.cancelable) e.preventDefault(); };
+      kb.addEventListener('touchstart', hold, { passive: false });
+      kb.addEventListener('touchend', e => { kb._t = performance.now(); if (e.cancelable) e.preventDefault(); }, { passive: false });
+      kb.addEventListener('mousedown', hold);
+      kb.addEventListener('pointerdown', () => { kb._t = performance.now(); }, true);
+    };
+    const makeKb = (type, back, goLabel, go, mode) => {
       const kb = h('div', 'kb'); kb.setAttribute('aria-hidden', 'true'); const keys = {};
       // iPhone Safari moves focus on touch, not pointer, events: block both so a key tap never blurs the field
       kb._t = 0;
@@ -806,11 +842,213 @@ class Demo {
         kb.append(row);
       });
       keys[' '] = key('space', 'space', () => type(' '));
-      kb.append(h('div', 'krow r3', key('123', 'fn mid', () => {}), key('🙂', 'fn emo', () => {}), keys[' '], key(goLabel, 'fn go', go)));
+      keys.go = key(goLabel, 'fn go', go);
+      if (mode === 'email') { keys['@'] = key('@', 'mid', () => type('@')); keys['.'] = key('.', 'mid', () => type('.'));
+        kb.append(h('div', 'krow r3', key('123', 'fn mid', () => {}), keys['@'], keys[' '], keys['.'], keys.go)); }
+      else kb.append(h('div', 'krow r3', key('123', 'fn mid', () => {}), key('🙂', 'fn emo', () => {}), keys[' '], keys.go));
       // flash a key, for autoplay typing
       const press = ch => { const k = keys[ch]; if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120 * SPEED); } };
       return { kb, keys, press };
     };
+
+    // number pad, with the code from Messages offered above it
+    const makeNumKb = (type, back, suggest, code) => {
+      const kb = h('div', 'kb nkb'); kb.setAttribute('aria-hidden', 'true'); guardKb(kb); const keys = {};
+      const key = (label, cls, fn) => { const k = h('div', 'key ' + (cls || ''), label);
+        k.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); manual(); k.classList.add('down'); fn(); });
+        ['pointerup', 'pointerleave'].forEach(ev => k.addEventListener(ev, () => k.classList.remove('down')));
+        k.addEventListener('pointerup', e => e.stopPropagation());
+        return k; };
+      [...'123456789'].forEach(c => { keys[c] = key(c, '', () => type(c)); kb.append(keys[c]); });
+      keys['0'] = key('0', '', () => type('0'));
+      kb.append(h('div', 'key blank'), keys['0'], key(img('j/icon-backspace', 23, 20), 'bk', back));
+      const bar = h('div', 'nbar', h('span', null, 'from Messages'), h('b', null, code)); guardKb(bar);
+      bar.addEventListener('pointerdown', e => { e.preventDefault(); manual(); suggest(); });
+      const press = ch => { const k = keys[ch]; if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120 * SPEED); } };
+      return { kb, bar, keys, press };
+    };
+    const next = () => this.jGo(this.jIdx + 1);
+    const waitT = ms => new Promise(r => setTimeout(r, ms * SPEED));
+    const KB_TOP = 596; // Continue rides 12px above the letter keyboard
+
+    // --- E1. Email
+    const pe = page();
+    const eh = at(h('h2', 'jt h', 'What’s your email?'), 20, 144);
+    const ep = at(h('p', 'jt p', 'Enter your email to get a 6-digit code.'), 20, 184);
+    const ef = at(h('label', 'field'), 20, 232);
+    const ei = h('input'); ei.type = 'text'; ei.placeholder = 'name@example.com'; ei.inputMode = 'none'; ei.setAttribute('aria-label', 'Email'); ei.autocomplete = 'off'; ei.spellcheck = false; ei.setAttribute('autocapitalize', 'none');
+    const eclr = h('button', 'clr', icon('j/icon-clear')); eclr.type = 'button'; eclr.setAttribute('aria-label', 'Clear email'); eclr.style.visibility = 'hidden';
+    ef.append(icon('common/mail'), ei, eclr);
+    const okEmail = v => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v.trim());
+    const eUpd = () => { ecta.classList.toggle('off', !okEmail(ei.value)); eclr.style.visibility = ei.value ? 'visible' : 'hidden'; };
+    const ekb = makeKb(c => { ei.value += c; eUpd(); }, () => { ei.value = ei.value.slice(0, -1); eUpd(); }, 'done', () => closeEmail(), 'email');
+    let eOpen = false;
+    const ekbShow = (on, t = 0) => {
+      if (on === eOpen) return; eOpen = on;
+      slide(ekb.kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], 380, t, on ? E.out : E.in);
+      slide(ecta, [{ transform: on ? `translateY(${KB_TOP - 12 - 56 - 824}px)` : 'none' }], 380, t, E.inout);
+    };
+    const ecta = cta('Continue', () => { closeEmail(); next(); });
+    const closeEmail = () => { ekb.kb._t = 0; ekbShow(false); ei.blur(); ef.classList.remove('focus'); };
+    ei.addEventListener('input', eUpd);
+    ei.addEventListener('focus', () => { ef.classList.add('focus'); ekbShow(true); });
+    ei.addEventListener('blur', () => { if (performance.now() - ekb.kb._t < 600) { ei.focus({ preventScroll: true }); return; } ef.classList.remove('focus'); ekbShow(false); });
+    ei.addEventListener('keydown', e => { if (e.key === 'Enter') { if (okEmail(ei.value)) ecta.onclick(); else ei.blur(); } });
+    eclr.addEventListener('mousedown', e => e.preventDefault());
+    eclr.onclick = e => { e.preventDefault(); ei.value = ''; eUpd(); ei.focus(); };
+    pe.append(eh, ep, ef, ecta, ekb.kb);
+    pe._leave = closeEmail;
+    pe._fill = () => { ei.value = 'deniz@example.com'; eUpd(); };
+    this.typeEmail = async (text, tok) => {
+      ei.value = ''; eUpd(); ef.classList.add('focus'); ekbShow(true); await waitT(450);
+      for (const ch of text) { await waitT(105); if (tok !== this.jTypeTok) return; ekb.press(ch); ei.value += ch; eUpd(); }
+    };
+
+    // --- E2. Code
+    const SUGGEST = '482915';
+    const pc = page();
+    const ch2 = at(h('h2', 'jt h', 'What’s your code?'), 20, 144);
+    const cp = at(h('p', 'jt p'), 20, 184);
+    const cells = at(h('div', 'ocells'), 20, 232); cells.setAttribute('role', 'group'); cells.setAttribute('aria-label', '6-digit code');
+    const oc = [...Array(6)].map(() => h('div', 'oc')); cells.append(...oc);
+    const cerr = at(h('div', 'helper err'), 20, 296);
+    const crow = at(h('div', 'crow'), 20, 334); const ct = h('span', 'ct');
+    crow.append(h('span', null, 'Didn’t get the code?'), ct);
+    let code = '', codeErr = false, busy = false, nOpen = false, left = 179, timer = 0, cTok = 0;
+    const ccta = cta('Verify', () => verify());
+    const nkb = makeNumKb(c => typeDigit(c), () => backDigit(), () => useSuggest(), SUGGEST);
+    const layoutCode = (t = 0) => {
+      const bar = nOpen && !code.length;
+      slide(nkb.kb, [{ transform: nOpen ? 'none' : 'translateY(346px)' }], 380, t, nOpen ? E.out : E.in);
+      slide(nkb.bar, [{ opacity: bar ? 1 : 0, transform: bar ? 'none' : (nOpen ? 'translateY(48px)' : 'translateY(394px)') }], nOpen ? 260 : 380, t, E.out);
+      nkb.bar.style.pointerEvents = bar ? 'auto' : 'none';
+      slide(ccta, [{ transform: !nOpen ? 'none' : `translateY(${(bar ? 538 : 586) - 12 - 56 - 824}px)` }], 380, t, E.inout);
+    };
+    const paint = () => {
+      oc.forEach((c, n) => { c.textContent = code[n] || ''; c.classList.toggle('err', codeErr); c.classList.toggle('cur', nOpen && !codeErr && code.length < 6 && n === code.length); });
+      if (!busy) ccta.classList.toggle('off', code.length < 6 || codeErr);
+    };
+    const setErr = on => {
+      codeErr = on;
+      if (on) { cerr.replaceChildren(svgIcon('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>'), 'That code didn’t match. Try again.');
+        an(cerr, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], 220, 0, E.out);
+        an(cells, [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }], 360, 0, 'ease-out'); }
+      else cerr.replaceChildren();
+    };
+    const openPad = (on, t = 0) => { nOpen = on; paint(); layoutCode(t); };
+    const typeDigit = c => {
+      if (busy) return;
+      if (codeErr) { code = ''; setErr(false); }
+      if (!nOpen) nOpen = true;
+      if (code.length < 6) code += c;
+      paint(); layoutCode();
+    };
+    const backDigit = () => { if (busy) return; if (codeErr) { code = ''; setErr(false); } code = code.slice(0, -1); paint(); layoutCode(); };
+    const useSuggest = () => { if (busy) return; setErr(false); code = SUGGEST; nOpen = true; paint(); layoutCode(); };
+    const label = (...k) => ccta.replaceChildren(...k);
+    const verify = () => {
+      if (busy || code.length < 6 || codeErr) return;
+      busy = true; const tk = ++cTok;
+      nOpen = false; paint(); layoutCode();
+      ccta.classList.remove('off');
+      label(h('span', 'uspin w'), 'Verifying…');
+      setTimeout(() => {
+        if (tk !== cTok) return;
+        busy = false; label('Verify');
+        if (code === SUGGEST) { ccta.classList.add('off'); next(); return; }
+        setErr(true); paint();
+      }, 1400 * SPEED);
+    };
+    const tickTimer = () => {
+      if (left > 0) { const m = Math.floor(left / 60), sec = left % 60; ct.replaceChildren('Resend in ' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0')); return; }
+      clearInterval(timer);
+      const again = h('button', null, 'Send Again'); again.type = 'button';
+      again.onclick = () => { manual(); startTimer(); code = ''; setErr(false); this.toast('A new code is on its way'); openPad(true); };
+      ct.replaceChildren(again);
+    };
+    const startTimer = () => { clearInterval(timer); left = 179; tickTimer(); timer = setInterval(() => { left--; tickTimer(); }, 1000); };
+    cells.addEventListener('pointerdown', e => { e.preventDefault(); manual(); if (busy) return; if (codeErr) { code = ''; setErr(false); } openPad(true); });
+    document.addEventListener('keydown', e => {
+      if (this.jStep() !== 'code' || ctl.auto || !(FULL || (PROTO && this.sec.classList.contains('cur')))) return;
+      if (/^[0-9]$/.test(e.key)) typeDigit(e.key); else if (e.key === 'Backspace') backDigit(); else if (e.key === 'Enter') verify(); else return;
+      e.preventDefault();
+    });
+    const resetCode = () => { cTok++; busy = false; code = ''; nOpen = false; setErr(false); label('Verify'); paint(); };
+    pc.append(ch2, cp, cells, cerr, crow, ccta, nkb.bar, nkb.kb);
+    pc._enter = t => {
+      resetCode(); cp.replaceChildren('Enter the 6-digit code sent to ', h('b', null, ei.value.trim() || 'deniz@example.com'), '.');
+      startTimer(); layoutCode(); openPad(true, t + 200);
+    };
+    pc._leave = () => { clearInterval(timer); cTok++; busy = false; nOpen = false; paint(); layoutCode(); };
+    pc._fill = () => { code = SUGGEST; paint(); };
+    this.typeCode = async (digits, tok) => { for (const c of digits) { await waitT(240); if (tok !== this.jTypeTok) return; nkb.press(c); typeDigit(c); } };
+    this.verifyCode = verify;
+    this.retryCode = () => { if (busy) return; if (codeErr) { code = ''; setErr(false); } openPad(true); };
+    this.useSuggest = () => { an(nkb.bar, [{ background: '#d5dbe3' }, { background: '#e6eaef' }], 300, 0, E.out); useSuggest(); };
+
+    // --- E3. Name
+    const pnm = page();
+    const nmh = at(h('h2', 'jt h', 'What’s your name?'), 20, 144);
+    const np2 = at(h('p', 'jt p', 'Enter your first and last name for your profile.'), 20, 184);
+    const mkName = (ph, y) => { const f = at(h('label', 'field'), 20, y); const i = h('input'); i.placeholder = ph; i.inputMode = 'none'; i.setAttribute('aria-label', ph); i.autocomplete = 'off'; i.spellcheck = false; f.append(i); return [f, i]; };
+    const [nf1, ni1] = mkName('First name', 232), [nf2, ni2] = mkName('Last name', 308);
+    let nAct = null, nOpenK = false;
+    const nUpd = () => ncta.classList.toggle('off', !(ni1.value.trim() && ni2.value.trim()));
+    const nType = c => { if (!nAct) return; const v = nAct.value; nAct.value += (!v || v.endsWith(' ')) ? c.toUpperCase() : c; nUpd(); };
+    const nkbd = makeKb(nType, () => { if (nAct) { nAct.value = nAct.value.slice(0, -1); nUpd(); } }, 'next', () => nGo());
+    const nkShow = (on, t = 0) => {
+      if (on === nOpenK) return; nOpenK = on;
+      slide(nkbd.kb, [{ transform: on ? 'none' : `translateY(${KB_H}px)` }], 380, t, on ? E.out : E.in);
+      slide(ncta, [{ transform: on ? `translateY(${KB_TOP - 12 - 56 - 824}px)` : 'none' }], 380, t, E.inout);
+    };
+    const setAct = i => { nAct = i; nf1.classList.toggle('focus', i === ni1); nf2.classList.toggle('focus', i === ni2); nkbd.keys.go.textContent = i === ni1 ? 'next' : 'done'; nkShow(!!i); };
+    const closeNm = () => { nkbd.kb._t = 0; const a = document.activeElement; if (a === ni1 || a === ni2) a.blur(); setAct(null); };
+    const nGo = () => { if (nAct === ni1) { nkbd.kb._t = 0; if (document.activeElement === ni1) ni2.focus({ preventScroll: true }); setAct(ni2); } else closeNm(); };
+    const ncta = cta('Continue', () => { closeNm(); next(); });
+    [ni1, ni2].forEach(i => {
+      i.addEventListener('input', nUpd);
+      i.addEventListener('focus', () => setAct(i));
+      i.addEventListener('blur', () => {
+        if (performance.now() - nkbd.kb._t < 600) { i.focus({ preventScroll: true }); return; }
+        setTimeout(() => { const a = document.activeElement; if (a !== ni1 && a !== ni2) setAct(null); }, 0);
+      });
+      i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (i === ni1) ni2.focus(); else closeNm(); } });
+    });
+    pnm.append(nmh, np2, nf1, nf2, ncta, nkbd.kb);
+    pnm._leave = closeNm;
+    pnm._fill = () => { ni1.value = 'Deniz'; ni2.value = 'Kaya'; nUpd(); };
+    this.typeNames = async (first, last, tok) => {
+      ni1.value = ''; ni2.value = ''; nUpd(); setAct(ni1); await waitT(450);
+      for (const ch of first) { await waitT(110); if (tok !== this.jTypeTok) return; nkbd.press(ch.toLowerCase()); nType(ch.toLowerCase()); }
+      await waitT(260); if (tok !== this.jTypeTok) return;
+      nkbd.keys.go.classList.add('down'); setTimeout(() => nkbd.keys.go.classList.remove('down'), 140 * SPEED); setAct(ni2); await waitT(300);
+      for (const ch of last) { await waitT(110); if (tok !== this.jTypeTok) return; nkbd.press(ch.toLowerCase()); nType(ch.toLowerCase()); }
+    };
+
+    // --- E4. Profile photo
+    const pph = page();
+    const phh = at(h('h2', 'jt h', 'How should other riders see you?'), 20, 144);
+    const php = at(h('p', 'jt p', 'Choose a photo for your profile.'), 20, 184);
+    const av = at(h('div', 'avatar'), 125, 232, 180, 180); av.setAttribute('role', 'button'); av.setAttribute('aria-label', 'Choose a profile photo');
+    av.innerHTML = '<svg viewBox="0 0 180 180" aria-hidden="true"><defs><clipPath id="avc"><circle cx="90" cy="90" r="89.5"/></clipPath></defs><circle cx="90" cy="90" r="89.5" fill="#eff6ff" stroke="#d6e6f8"/><g clip-path="url(#avc)" fill="#b1cff1"><circle cx="90" cy="72" r="30"/><ellipse cx="90" cy="176" rx="62" ry="64"/></g></svg>';
+    const avImg = img('j/avatar'); avImg.style.opacity = 0; av.append(avImg);
+    const badge = at(h('div', 'avbadge', img('j/icon-camera')), 258, 362, 44, 44); badge.setAttribute('role', 'button'); badge.setAttribute('aria-label', 'Choose a profile photo');
+    const pcta = cta('Add Photo', () => next()); pcta.classList.add('off');
+    let hasPhoto = false;
+    const addPhoto = () => {
+      if (hasPhoto) { this.toast('Photo library opens here'); return; }
+      hasPhoto = true;
+      an(avImg, [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }], 520, 0, E.out);
+      an(badge, [{ transform: 'scale(.7)' }, { transform: 'none' }], 420, 120, E.spring);
+      pcta.textContent = 'Continue'; pcta.classList.remove('off');
+      an(pcta, [{ opacity: .6 }, { opacity: 1 }], 300, 0, E.out);
+    };
+    const clearPhoto = () => { hasPhoto = false; avImg.getAnimations().forEach(a => a.cancel()); avImg.style.opacity = 0; pcta.textContent = 'Add Photo'; pcta.classList.add('off'); };
+    av.onclick = badge.onclick = () => { manual(); addPhoto(); };
+    pph.append(phh, php, av, badge, pcta);
+    pph._fill = () => { if (!hasPhoto) { hasPhoto = true; avImg.style.opacity = 1; pcta.textContent = 'Continue'; pcta.classList.remove('off'); } };
+    this.addPhoto = addPhoto;
+    this.clearEmailPath = () => { ei.value = ''; eUpd(); eOpen = true; ekbShow(false); ef.classList.remove('focus'); resetCode(); clearInterval(timer); ni1.value = ''; ni2.value = ''; nUpd(); nOpenK = true; nkShow(false); setAct(null); clearPhoto(); };
 
     // --- 1. Username
     const pu = page();
@@ -821,7 +1059,7 @@ class Demo {
     uf.append(h('span', 'atsign', '@'), ui);
     ui.addEventListener('input', () => { if (ui.value.includes('@')) ui.value = ui.value.replace(/@/g, ''); });
     const uhelp = at(h('div', 'helper'), 20, 296);
-    const ucta = cta('Continue', () => { ukb.kb._t = 0; ukbShow(false); ui.blur(); this.jGo(1); });
+    const ucta = cta('Continue', () => { ukb.kb._t = 0; ukbShow(false); ui.blur(); next(); });
     // keyboard opens while the field is focused; Continue rides above it
     const ukb = makeKb(c => { ui.value += c; ui.dispatchEvent(new Event('input')); }, () => { ui.value = ui.value.slice(0, -1); checkName(); }, 'done', () => { ukb.kb._t = 0; ukbShow(false); ui.blur(); });
     let ukbOpen = false;
@@ -864,6 +1102,8 @@ class Demo {
     this.closeNameKb = () => { ukb.kb._t = 0; ukbShow(false); ui.blur(); uf.classList.remove('focus'); };
     checkName();
     pu.append(uh, up, uf, uhelp, ucta, ukb.kb);
+    pu._leave = () => this.closeNameKb();
+    pu._fill = () => { if (!ui.value) { ui.value = 'studioscale'; checkName(); } };
 
     // --- 2. Motorcycle: search only; results appear once you type; a keyboard opens while typing
     const pm = page();
@@ -885,7 +1125,7 @@ class Demo {
     const mfoot = h('p', 'jfoot'); const manualBtn = h('button', null, 'Enter Manually'); manualBtn.type = 'button';
     manualBtn.onclick = () => this.toast('Manual entry opens here');
     mfoot.append('Not listed? ', manualBtn);
-    const mcta = cta('Add Motorcycle', () => this.jGo(2));
+    const mcta = cta('Add Motorcycle', () => next());
     const openYears = m => {
       const r = list.querySelector(`[data-model="${m}"]`); if (!r) return;
       const y = r.querySelector('.years');
@@ -981,7 +1221,7 @@ class Demo {
     // autoplay helper: tap the field, type on the keyboard, pick the model and year
     this.typeMoto = async (text, model, year, tok) => {
       const wait = ms => new Promise(r => setTimeout(r, ms * SPEED));
-      const ok = () => tok === this.jTypeTok && this.jIdx === 1;
+      const ok = () => tok === this.jTypeTok && this.jStep() === 'moto';
       kbShow(true); await wait(600);
       for (const ch of text) { if (!ok()) return; const k = this.kbKeys[ch]; if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120 * SPEED); } typeCh(ch); await wait(160); }
       await wait(700); if (!ok()) return;
@@ -994,6 +1234,7 @@ class Demo {
     mbody.append(mf, empty, list, mfoot);
     pm.append(mh, mp, mbody, mcta, kb);
     pm.append(pm.querySelector('.homebar'));
+    pm._fill = () => { if (!(this.moto && this.moto.model)) this.moto = { model: 'Honda NT1100', year: '2024' }; };
 
     // --- 3. Location permission: the route you'll ride, with a coffee and a fuel stop
     const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1098,32 +1339,47 @@ class Demo {
     const top = this.jtop = h('div', 'jtop');
     const back = h('div', 'abs back', img('common/back', 16, 16)); back.setAttribute('role', 'button'); back.setAttribute('aria-label', 'Back');
     back.onclick = () => { manual(); this.jBack(); };
-    this.jdots = [h('i', 'on'), h('i'), h('i')];
+    this.jdots = [...Array(7)].map((_, n) => h('i', n ? null : 'on'));
     const jskip = this.jskip = h('div', 'skip', 'Skip'); jskip.setAttribute('role', 'button');
     jskip.onclick = () => { manual(); this.jGo(this.jIdx + 1); };
     top.append(back, h('div', 'jpager', ...this.jdots), jskip);
     jw.append(top, ios);
     pn.remove(); // notifications step is out of the journey (kept in code for now)
-    this.jpages = [pu, pm, pl, pg];
+    this.jp = { email: pe, code: pc, name: pnm, rider: pu, photo: pph, moto: pm, loc: pl, garage: pg };
+    pl._enter = t => this.locAnim(t);
+    pg._enter = t => this.runGarage(t + 120);
+    this.setFlow('google');
     // home, revealed under the success screen once the garage is ready
     const home = this.jhome = h('div', 'jhome', img('j/home-flat'));
     home.append(at(h('div', 'abs homebar'), 151, 920, 128, 4));
     jw.prepend(home);
     this.toHome = (t = 0) => {
-      const g = this.jpages[3];
+      const g = this.jp.garage;
       const z = this.jz = (this.jz || 1) + 2; home.style.visibility = 'visible'; home.style.zIndex = z - 1; g.style.zIndex = z;
       an(g, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { transform: 'translateY(6%) scale(.86)', borderRadius: '44px', opacity: 0 }], 620, t, E.inout);
       an(g.querySelector('.ringph'), [{ transform: 'none' }, { transform: 'scale(1.2)' }], 620, t, E.inout);
       an(home, [{ transform: 'scale(1.08)', filter: 'blur(8px) brightness(.85)' }, { transform: 'none', filter: 'none' }], 760, t, E.out);
-      this.jIdx = 4; this.jtop.style.pointerEvents = 'none';
+      this.jIdx = this.jsteps.length; this.jtop.style.pointerEvents = 'none';
     };
     this.jIdx = -1;
     C.append(jw);
   }
+  // which sign-up path: Google goes straight to the rider name; email first verifies the address and asks for a name and photo
+  setFlow(f) {
+    this.flow = f;
+    this.jsteps = f === 'email' ? ['email', 'code', 'name', 'rider', 'photo', 'moto', 'loc', 'garage'] : ['rider', 'moto', 'loc', 'garage'];
+    this.jpages = this.jsteps.map(n => this.jp[n]);
+    const n = this.jsteps.length - 1;
+    this.jdots.forEach((d, i) => { d.style.display = i < n ? '' : 'none'; });
+  }
+  jStep() { return this.jIdx >= 0 ? (this.jsteps[this.jIdx] || 'home') : null; }
+  // fill the steps before k, for a phone that jumps straight there
+  jFill(k) { for (let i = 0; i < k && i < this.jpages.length; i++) if (this.jpages[i]._fill) this.jpages[i]._fill(); }
   jSetTop(k, t = 0) {
-    const vis = k >= 0 && k < 3 ? 1 : 0;
-    this.jdots.forEach((d, n) => { d.classList.toggle('on', n === Math.min(k, 2)); d.classList.toggle('done', n < Math.min(k, 2)); });
-    const sk = k === 1 ? 1 : 0; // Skip only on the motorcycle step
+    const name = k >= 0 ? this.jsteps[k] : null, n = this.jsteps.length - 1;
+    const vis = name && name !== 'garage' ? 1 : 0;
+    this.jdots.forEach((d, i) => { d.classList.toggle('on', i === Math.min(k, n - 1)); d.classList.toggle('done', i < Math.min(k, n - 1)); });
+    const sk = name === 'moto' || name === 'photo' ? 1 : 0; // Skip on the photo and motorcycle steps
     an(this.jskip, [{ opacity: sk }], 260, t, E.out);
     this.jskip.style.pointerEvents = sk ? 'auto' : 'none';
     an(this.jtop, [{ opacity: vis }], 260, t, E.out);
@@ -1132,8 +1388,9 @@ class Demo {
   // push (dir 1) or pop (dir -1) between journey pages; k = -1 leaves the journey
   jGo(k, { instant = false, t = 0 } = {}) {
     let from = this.jIdx; if (k === from) return;
-    if (from === 0 && this.closeNameKb) this.closeNameKb();
-    if (from === 4) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jpages[3].getAnimations().forEach(x => x.cancel()); from = 3; }
+    const last = this.jsteps.length - 1;
+    if (from >= 0 && from <= last && this.jpages[from]._leave) this.jpages[from]._leave();
+    if (from === last + 1) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jp.garage.getAnimations().forEach(x => x.cancel()); from = last; }
     const dir = k > from ? 1 : -1, d = instant ? 1 : 520;
     this.jIdx = k;
     this.jw.style.pointerEvents = k >= 0 ? 'auto' : 'none';
@@ -1146,18 +1403,17 @@ class Demo {
         { transform: 'none', filter: 'none' }], d, t, E.inout);
     }
     this.jSetTop(k, instant ? 0 : t + 120);
-    if (k === 2) this.locAnim(instant ? 0 : t + 300);
-    if (k === 3) this.runGarage(instant ? 0 : t + 420);
+    if (k >= 0 && this.jpages[k]._enter) this.jpages[k]._enter(instant ? 0 : t + 300);
   }
   jBack() {
-    if (this.jIdx >= 3) return; // the garage and home screens have no back
+    const st = this.jStep(); if (st === 'garage' || st === 'home') return; // the garage and home screens have no back
     if (this.jIdx > 0) this.jGo(this.jIdx - 1);
     else { this.jGo(-1); this.idx = 3; this.setSteps(); }
   }
   runGarage(t) {
     const g = this.garage, D = 3600;
     g.items[1].label.textContent = (this.moto.model || 'Honda NT1100') + ' added';
-    const drv = this.jpages[3].animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
+    const drv = this.jp.garage.animate([{ opacity: 1 }, { opacity: 1 }], { duration: D * SPEED, delay: t * SPEED, fill: 'backwards' });
     const marks = [.3, .66, 1];
     let last = -1, doneFlag = false, ticked = [false, false, false];
     const tick = n => { ticked[n] = true; const it = g.items[n];
@@ -1166,7 +1422,7 @@ class Demo {
     const finish = () => {
       doneFlag = true;
       const tk = this.homeTok = (this.homeTok || 0) + 1;
-      setTimeout(() => { if (tk === this.homeTok && this.jIdx === 3) this.toHome(); }, 1700 * SPEED);
+      setTimeout(() => { if (tk === this.homeTok && this.jStep() === 'garage') this.toHome(); }, 1700 * SPEED);
       an(g.arc, [{ stroke: '#b1cff1' }, { stroke: '#b9f8cf' }], 600, 0, E.out);
       an(g.pB, [{ opacity: 0 }, { opacity: 1 }], 600, 0, E.out);
       an(g.ok, [{ opacity: 0, transform: 'scale(.3) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 640, 160, E.spring);
@@ -1226,9 +1482,10 @@ class Demo {
     this.pickTok = (this.pickTok || 0) + 1;
     if (this.clearName) this.clearName();
     if (this.clearMoto) this.clearMoto();
+    if (this.clearEmailPath) this.clearEmailPath();
     if (this.closeOS) this.closeOS();
-    if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jpages[3].getAnimations().forEach(a => a.cancel()); }
-    if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; this.jpages.forEach(p => { p.style.zIndex = ''; }); }
+    if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jp.garage.getAnimations().forEach(a => a.cancel()); }
+    if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; Object.values(this.jp).forEach(p => { p.style.zIndex = ''; }); }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
     this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
@@ -1786,59 +2043,103 @@ function sleep(ms, tok) {
     tick();
   });
 }
-// the autoplay script, as beats; each ends with the screens in the state the next one starts from
-const BEATS = [
-  async tok => { demos.forEach(d => { d.reset(); d.enter(0); }); await sleep(3300, tok); },
-  ...[1, 2].map(k => async tok => { demos.forEach(d => d.tapHint()); await sleep(330, tok); demos.forEach(d => d.go(k)); await sleep(3400, tok); }),
-  async tok => { demos.forEach(d => d.tapHint()); await sleep(300, tok); demos.forEach(d => d.go(3)); await sleep(3600, tok); },
-  async tok => { demos.forEach(d => d.tapHint(215, 568)); await sleep(300, tok); demos.forEach(d => d.go(G)); await sleep(2000, tok); },
-  async tok => { demos.forEach(d => d.tapHint(130, 510)); await sleep(300, tok); demos.forEach(d => d.pickAccount(d.accts[0])); await sleep(2000, tok); },
-  async tok => { demos.forEach(d => { d.clearName(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeName('studioscale', d.jTypeTok); }); await sleep(3000, tok); },
-  async tok => { demos.forEach(d => d.tapHint(215, 556)); await sleep(300, tok); demos.forEach(d => d.jGo(1)); await sleep(900, tok); },
-  async tok => { demos.forEach(d => { d.clearMoto(); d.jTypeTok = (d.jTypeTok || 0) + 1; d.typeMoto('honda nt', 'Honda NT1100', '2024', d.jTypeTok); }); await sleep(4600, tok); },
-  async tok => { demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.jGo(2)); await sleep(2800, tok); },
-  async tok => {
-    demos.forEach(d => d.tapHint(215, 852)); await sleep(300, tok); demos.forEach(d => d.askOS('loc')); await sleep(1400, tok);
-    demos.forEach(d => d.tapHint(215, 528)); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(8600, tok); },
-  async tok => { await Promise.all(demos.map(d => d.fadeScreen())); },
+// the autoplay script, as beats; each starts from the screen in `at` and ends where the next one starts
+const T = (x, y) => demos.forEach(d => d.tapHint(x, y));
+const typing = f => demos.forEach(d => { d.jTypeTok = (d.jTypeTok || 0) + 1; f(d, d.jTypeTok); });
+const COMMON = [
+  { at: 'start', run: async tok => { demos.forEach(d => { d.reset(); d.enter(0); }); await sleep(3300, tok); } },
+  ...[1, 2].map(k => ({ at: 'w' + (k - 1), run: async tok => { demos.forEach(d => d.tapHint()); await sleep(330, tok); demos.forEach(d => d.go(k)); await sleep(3400, tok); } })),
+  { at: 'w2', run: async tok => { demos.forEach(d => d.tapHint()); await sleep(300, tok); demos.forEach(d => d.go(3)); await sleep(3600, tok); } },
 ];
-// where a phone is in the script: the beat to run next, after the others have caught up with it
-function resumePoint(d) {
-  if (d.idx >= 0 && d.idx <= 2) return d.idx + 1;
-  if (d.idx === 3) return 4;
-  if (d.idx === G) return 5;
-  if (d.idx === J) return [6, 8, 10, 11, 11][Math.max(0, d.jIdx)];
-  return 0;
+const TAIL = [
+  { at: 'rider', run: async tok => { demos.forEach(d => d.clearName()); typing((d, k) => d.typeName('studioscale', k)); await sleep(3000, tok); } },
+  { at: 'rider', run: async tok => { T(215, 556); await sleep(300, tok); demos.forEach(d => d.jGo(d.jIdx + 1)); await sleep(900, tok); } },
+];
+const MOTO_LOC = [
+  { at: 'moto', run: async tok => { demos.forEach(d => d.clearMoto()); typing((d, k) => d.typeMoto('honda nt', 'Honda NT1100', '2024', k)); await sleep(4600, tok); } },
+  { at: 'moto', run: async tok => { T(215, 852); await sleep(300, tok); demos.forEach(d => d.jGo(d.jIdx + 1)); await sleep(2800, tok); } },
+  { at: 'loc', run: async tok => {
+    T(215, 852); await sleep(300, tok); demos.forEach(d => d.askOS('loc')); await sleep(1400, tok);
+    T(215, 528); await sleep(300, tok); demos.forEach(d => d.iosTap()); await sleep(8600, tok); } },
+  { at: 'garage', run: async tok => { await Promise.all(demos.map(d => d.fadeScreen())); } },
+];
+const FLOWS = {
+  google: [
+    { at: 'login', run: async tok => { T(215, 568); await sleep(300, tok); demos.forEach(d => d.go(G)); await sleep(2000, tok); } },
+    { at: 'sheet', run: async tok => { T(130, 510); await sleep(300, tok); demos.forEach(d => d.pickAccount(d.accts[0])); await sleep(2000, tok); } },
+    ...TAIL, ...MOTO_LOC,
+  ],
+  email: [
+    { at: 'login', run: async tok => { T(215, 820); await sleep(300, tok); demos.forEach(d => { d.setFlow('email'); d.go(J); }); await sleep(1000, tok); } },
+    { at: 'email', run: async tok => { typing((d, k) => d.typeEmail('deniz@example.com', k)); await sleep(3200, tok); } },
+    { at: 'email', run: async tok => { T(215, 556); await sleep(300, tok); demos.forEach(d => d.jGo(d.jIdx + 1)); await sleep(1500, tok); } },
+    // a wrong code first: verifying, then the error
+    { at: 'code', run: async tok => {
+      typing((d, k) => d.typeCode('482956', k)); await sleep(2000, tok);
+      T(215, 546); await sleep(300, tok); demos.forEach(d => d.verifyCode()); await sleep(3000, tok); } },
+    // then the code from Messages
+    { at: 'code', run: async tok => {
+      T(215, 260); await sleep(300, tok); demos.forEach(d => d.retryCode()); await sleep(1100, tok);
+      T(215, 562); await sleep(300, tok); demos.forEach(d => d.useSuggest()); await sleep(1000, tok);
+      T(215, 546); await sleep(300, tok); demos.forEach(d => d.verifyCode()); await sleep(2300, tok); } },
+    { at: 'name', run: async tok => { typing((d, k) => d.typeNames('Deniz', 'Kaya', k)); await sleep(2800, tok); } },
+    { at: 'name', run: async tok => { T(215, 556); await sleep(300, tok); demos.forEach(d => d.jGo(d.jIdx + 1)); await sleep(900, tok); } },
+    ...TAIL,
+    { at: 'photo', run: async tok => {
+      T(215, 322); await sleep(300, tok); demos.forEach(d => d.addPhoto()); await sleep(1500, tok);
+      T(215, 852); await sleep(300, tok); demos.forEach(d => d.jGo(d.jIdx + 1)); await sleep(900, tok); } },
+    ...MOTO_LOC,
+  ],
+};
+ctl.flow = 'email';
+const beats = () => [...COMMON, ...FLOWS[ctl.flow]];
+const flowSeg = document.getElementById('flow');
+function setCtlFlow(f) {
+  ctl.flow = f;
+  if (flowSeg) flowSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
 }
+function stateKey(d) {
+  if (d.idx >= 0 && d.idx <= 2) return 'w' + d.idx;
+  if (d.idx === 3) return 'login';
+  if (d.idx === G) return 'sheet';
+  if (d.idx === J) { const s = d.jStep(); return s === 'home' ? 'garage' : s; }
+  return 'start';
+}
+// where a phone is in the script: the beat to run next, after the others have caught up with it
+function resumePoint(d) { const n = beats().findIndex(b => b.at === stateKey(d)); return n < 0 ? 0 : n; }
 // bring every other phone to the lead phone's screen
 async function catchUp(lead, tok) {
-  const i = lead.idx, k = lead.jIdx;
+  const i = lead.idx, k = lead.jIdx, f = lead.flow;
+  const tail = d => { const s = d.jStep(); return s === 'garage' || s === 'home'; };
   demos.forEach(d => {
     if (d === lead) return;
     if (i !== J) { if (d.idx !== i) d.go(i); return; }
-    if (k >= 2 && !(d.moto && d.moto.model)) d.moto = { model: 'Honda NT1100', year: '2024' };
-    if (d.idx === J && d.jIdx === k) return;
-    if (d.idx === J && d.jIdx >= 0 && d.jIdx < 3 && k < 3) { d.jGo(k); return; }
-    d.reset(); d.enter(J); if (k > 0) d.jGo(k, { instant: true });
+    if (d.idx === J && d.flow === f && d.jIdx === k) return;
+    if (d.idx === J && d.flow === f && d.jIdx >= 0 && !tail(d) && !tail(lead)) { d.jFill(k); d.jGo(k); return; }
+    d.reset(); d.setFlow(f); d.enter(J); d.jFill(k); if (k > 0) d.jGo(k, { instant: true });
   });
   await sleep(1400, tok);
 }
-async function loop(lead) {
+async function loop(lead, start) {
   const tok = ++ctl.token;
   ctl.auto = true; ctl.paused = false; thaw(); label();
   try {
     let b = 0;
-    if (lead && lead.idx >= 0) {
+    if (start != null) { demos.forEach(d => d.go(start - 1)); await sleep(1500, tok); b = start; }
+    else if (lead && lead.idx >= 0) {
+      if (lead.idx === J) setCtlFlow(lead.flow);
       b = resumePoint(lead);
       await catchUp(lead, tok);
-      if (lead.jIdx === 3) await sleep(4200, tok); // the garage finishes on its own; fade once it has
+      if (lead.jStep() === 'garage') await sleep(4200, tok); // the garage finishes on its own; fade once it has
     }
     for (;;) {
-      for (; b < BEATS.length; b++) await BEATS[b](tok);
+      const B = beats();
+      for (; b < B.length; b++) await B[b].run(tok);
       b = 0;
     }
   } catch (e) { /* stopped */ }
 }
+if (flowSeg) flowSeg.querySelectorAll('button').forEach(btn => btn.onclick = () => { setCtlFlow(btn.dataset.f); loop(null, 3); });
 function manual() {
   if (!ctl.auto) return;
   ctl.token++; ctl.auto = false;
