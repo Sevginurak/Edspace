@@ -64,6 +64,24 @@ button{font:inherit;color:inherit}
 .acct .spin{margin-left:auto;width:20px;height:20px;border-radius:999px;border:2.5px solid #dcecfe;border-top-color:#6a97ca;opacity:0}
 .acct.busy .spin{opacity:1;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Facebook: iOS saved-password sheet */
+.fsheet{left:0;top:303px;width:430px;height:629px;border-radius:44px 44px 0 0;background:rgba(232,232,236,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -8px 40px rgba(0,0,0,.18);
+  transform:translateY(105%);pointer-events:none;font-family:-apple-system,system-ui,'Noto Sans',sans-serif;color:#000;text-align:left}
+.fsheet .ax{position:absolute;right:16px;top:15px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.08);display:grid;place-items:center;cursor:pointer;color:#1c1c1e;padding:0}
+.fsheet .fid{position:absolute;left:46px;top:84px;width:88px;height:80px}
+.fsheet .fid svg{position:absolute;left:0;top:0}
+.fsheet .fbadge{position:absolute;left:41px;top:34px;width:42px;height:42px;border-radius:11px;background:#0866ff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.fsheet .fbadge img{position:static !important;width:26px !important;height:26px !important}
+.fsheet h4{position:absolute;left:40px;top:172px;margin:0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.3px}
+.fsheet .fdesc{position:absolute;left:40px;right:40px;top:214px;margin:0;font-size:17px;line-height:24px}
+.fsheet .flist{position:absolute;left:36px;right:36px;top:291px;background:rgba(255,255,255,.55);border-radius:28px;overflow:hidden}
+.fsheet .frow{height:70px;display:flex;align-items:center;padding:0 20px 0 22px;position:relative;cursor:pointer}
+.fsheet .frow+.frow::before{content:'';position:absolute;left:22px;right:18px;top:0;border-top:1px solid #d1d1d6}
+.fsheet .frow b{display:block;font-size:17px;line-height:22px;font-weight:400}
+.fsheet .frow span{display:block;font-size:13px;line-height:17px;color:#8e8e93}
+.fsheet .frow i{margin-left:auto;width:22px;height:22px;opacity:0;color:#0a84ff}
+.fsheet .frow.on i{opacity:1}
+.fsheet .fgo{position:absolute;left:36px;right:36px;top:537px;height:50px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font:inherit;font-size:17px;line-height:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
 /* Sign Up with Apple: iOS floating sheet */
 .ascrim{left:0;top:0;width:430px;height:932px;background:rgba(0,0,0,.3);opacity:0;pointer-events:none}
 .asheet{left:16px;top:470px;width:398px;height:446px;border-radius:44px;background:rgba(236,236,241,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 12px 44px rgba(0,0,0,.2);
@@ -320,7 +338,7 @@ body.bignav .skip{height:40px;padding:0 16px;font-size:16px;line-height:24px;mar
     <button class="ctl primary" id="play"></button>
     <button class="ctl" id="restart">↺ Restart in sync</button>
     <button class="ctl" id="speed">Speed 1×</button>
-    <div class="seg" id="flow" role="group" aria-label="Sign-in path"><button type="button" data-f="email" aria-pressed="true">Email</button><button type="button" data-f="apple" aria-pressed="false">Apple</button><button type="button" data-f="google" aria-pressed="false">Google</button></div>
+    <div class="seg" id="flow" role="group" aria-label="Sign-in path"><button type="button" data-f="email" aria-pressed="true">Email</button><button type="button" data-f="apple" aria-pressed="false">Apple</button><button type="button" data-f="facebook" aria-pressed="false">Facebook</button><button type="button" data-f="google" aria-pressed="false">Google</button></div>
   </div>
 </header>
 <main class="grid" id="grid"></main>
@@ -750,6 +768,7 @@ class Demo {
     this.loginOpts[0].onclick = () => { manual(); this.go(G); };
     this.loginOpts[4].onclick = () => { manual(); if (this.idx === 3) { this.setFlow('email'); this.go(J); } };
     this.loginOpts[1].onclick = () => { manual(); this.openApple(); };
+    this.loginOpts[2].onclick = () => { manual(); this.openFb(); };
     this.buildGoogle(C);
     this.buildJourney(C);
     this.toastEl = h('div', 'toast');
@@ -822,6 +841,58 @@ class Demo {
     sh.append(h('h4', null, 'Sign Up with Apple'), x, app, nameCard, mailCard, go);
     sh.querySelectorAll('.aic svg').forEach(v => v.setAttribute('fill', '#000'));
     C.append(scrim, sh);
+    this.buildFacebook(C);
+  }
+  buildFacebook(C) {
+    const scrim = this.fscrim = h('div', 'abs ascrim');
+    scrim.onclick = () => { manual(); this.closeFb(); };
+    const sh = this.fsheet = h('div', 'abs fsheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Sign in to Facebook');
+    const x = h('button', 'ax'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.onclick = () => { manual(); this.closeFb(); };
+    // Face ID glyph with the app's badge
+    const fid = h('div', 'fid');
+    fid.innerHTML = '<svg width="66" height="66" viewBox="0 0 66 66" fill="none" stroke="#1a8cff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V12a9 9 0 0 1 9-9h8M46 3h8a9 9 0 0 1 9 9v8M63 46v8a9 9 0 0 1-9 9h-8M20 63h-8a9 9 0 0 1-9-9v-8"/><path d="M21 22v6M45 22v6M33 22v14h-3M22 45c6 5 16 5 22 0"/></svg>';
+    fid.append(h('div', 'fbadge', img('common/facebook')));
+    const ACCTS = [['deniz.kaya', 'Password'], ['deniz.kaya@example.com', 'Password'], ['+1 555 010 0199', 'Password']];
+    const CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 6L20 5"/></svg>';
+    this.fbRows = ACCTS.map(([u, t], n) => {
+      const r = h('div', 'frow' + (n ? '' : ' on'), h('div', null, h('b', null, u), h('span', null, t)), h('i'));
+      r.querySelector('i').innerHTML = CHECK; r.setAttribute('role', 'radio');
+      r.onclick = () => { manual(); this.pickFb(n); };
+      return r;
+    });
+    const go = this.fgoBtn = h('button', 'fgo', 'Use Selected Password'); go.type = 'button';
+    go.onclick = () => { manual(); this.fbContinue(); };
+    sh.append(x, fid, h('h4', null, 'Sign In'), h('p', 'fdesc', 'Choose an account to sign in to your “Facebook” account.'), h('div', 'flist', ...this.fbRows), go,
+      at(h('div', 'abs homebar'), 151, 617, 128, 4));
+    C.append(scrim, sh);
+  }
+  pickFb(n) { this.fbRows.forEach((r, i) => { r.classList.toggle('on', i === n); r.setAttribute('aria-checked', i === n); }); }
+  openFb(t = 0) {
+    if (this.idx !== 3 || this.fbOpen) return;
+    this.fbOpen = true; this.fbTok = (this.fbTok || 0) + 1;
+    this.pickFb(0); this.fgoBtn.replaceChildren('Use Selected Password');
+    this.fscrim.style.pointerEvents = 'auto'; this.fsheet.style.pointerEvents = 'auto';
+    an(this.fscrim, [{ opacity: 0 }, { opacity: 1 }], 320, t, E.out);
+    an(this.fsheet, [{ transform: 'translateY(105%)' }, { transform: 'none' }], 560, t, E.out);
+  }
+  closeFb(t = 0) {
+    if (!this.fbOpen) return;
+    this.fbOpen = false; this.fbTok = (this.fbTok || 0) + 1;
+    this.fscrim.style.pointerEvents = 'none'; this.fsheet.style.pointerEvents = 'none';
+    an(this.fscrim, [{ opacity: 0 }], 280, t, E.in);
+    an(this.fsheet, [{ transform: 'translateY(105%)' }], 380, t, E.in);
+  }
+  fbContinue() {
+    if (!this.fbOpen || this.fgoBtn.querySelector('.uspin')) return;
+    const tok = this.fbTok;
+    this.fgoBtn.replaceChildren(h('span', 'uspin w'));
+    setTimeout(() => {
+      if (tok !== this.fbTok || this.idx !== 3) return;
+      this.closeFb(); this.idx = J; this.setSteps(); this.setFlow('facebook');
+      this.jGo(0, { t: 180 });
+    }, 1000 * SPEED);
   }
   pickAppleEmail(shareIt) {
     this.appleRows.share.classList.toggle('on', shareIt); this.appleRows.hide.classList.toggle('on', !shareIt);
@@ -1566,6 +1637,7 @@ class Demo {
     if (this.closeOS) this.closeOS();
     if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jp.garage.getAnimations().forEach(a => a.cancel()); }
     if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; Object.values(this.jp).forEach(p => { p.style.zIndex = ''; }); }
+    if (this.fsheet) { this.fbOpen = false; this.fbTok = (this.fbTok || 0) + 1; this.fscrim.style.pointerEvents = 'none'; this.fsheet.style.pointerEvents = 'none'; }
     if (this.asheet) { this.appleOpen = false; this.appleTok = (this.appleTok || 0) + 1; this.ascrim.style.pointerEvents = 'none'; this.asheet.style.pointerEvents = 'none'; }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
@@ -1628,6 +1700,7 @@ class Demo {
     const from = this.idx;
     if (i === from) return;
     if (this.appleOpen) this.closeApple();
+    if (this.fbOpen) this.closeFb();
     if (i === J) {
       if (from === G) { this.closeSheet(); this.idx = J; this.setSteps(); this.jGo(0, { t: 180 }); return; }
       if (from === 3) { this.idx = J; this.setSteps(); this.jGo(0); return; }
@@ -2155,6 +2228,12 @@ const FLOWS = {
     { at: 'login', run: async tok => {
       T(215, 636); await sleep(300, tok); demos.forEach(d => d.openApple()); await sleep(1900, tok);
       T(215, 866); await sleep(300, tok); demos.forEach(d => d.appleContinue()); await sleep(2000, tok); } },
+    ...TAIL, ...MOTO_LOC,
+  ],
+  facebook: [
+    { at: 'login', run: async tok => {
+      T(215, 704); await sleep(300, tok); demos.forEach(d => d.openFb()); await sleep(1900, tok);
+      T(215, 865); await sleep(300, tok); demos.forEach(d => d.fbContinue()); await sleep(2000, tok); } },
     ...TAIL, ...MOTO_LOC,
   ],
   email: [
