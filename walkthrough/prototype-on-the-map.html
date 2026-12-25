@@ -864,9 +864,9 @@ class Demo {
       r.onclick = () => { manual(); this.pickFb(n); };
       return r;
     });
-    const go = this.fgoBtn = h('button', 'fgo', 'Use Selected Password'); go.type = 'button';
+    const go = this.fgoBtn = h('button', 'fgo', 'Use Selected Account'); go.type = 'button';
     go.onclick = () => { manual(); this.fbContinue(); };
-    sh.append(x, fid, h('h4', null, 'Sign In'), h('p', 'fdesc', 'Choose an account to sign in to your “Facebook” account.'), h('div', 'flist', ...this.fbRows), go,
+    sh.append(x, fid, h('h4', null, 'Sign Up'), h('p', 'fdesc', 'Choose an account to sign in to your “Facebook” account.'), h('div', 'flist', ...this.fbRows), go,
       at(h('div', 'abs homebar'), 151, 617, 128, 4));
     C.append(scrim, sh);
   }
@@ -874,7 +874,7 @@ class Demo {
   openFb(t = 0) {
     if (this.idx !== 3 || this.fbOpen) return;
     this.fbOpen = true; this.fbTok = (this.fbTok || 0) + 1;
-    this.pickFb(0); this.fgoBtn.replaceChildren('Use Selected Password');
+    this.pickFb(0); this.fgoBtn.replaceChildren('Use Selected Account');
     this.fscrim.style.pointerEvents = 'auto'; this.fsheet.style.pointerEvents = 'auto';
     an(this.fscrim, [{ opacity: 0 }, { opacity: 1 }], 320, t, E.out);
     an(this.fsheet, [{ transform: 'translateY(105%)' }, { transform: 'none' }], 560, t, E.out);
