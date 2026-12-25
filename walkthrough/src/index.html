@@ -64,6 +64,28 @@ button{font:inherit;color:inherit}
 .acct .spin{margin-left:auto;width:20px;height:20px;border-radius:999px;border:2.5px solid #dcecfe;border-top-color:#6a97ca;opacity:0}
 .acct.busy .spin{opacity:1;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Sign Up with Apple: iOS floating sheet */
+.ascrim{left:0;top:0;width:430px;height:932px;background:rgba(0,0,0,.3);opacity:0;pointer-events:none}
+.asheet{left:16px;top:470px;width:398px;height:446px;border-radius:44px;background:rgba(236,236,241,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 12px 44px rgba(0,0,0,.2);
+  transform:translateY(120%);pointer-events:none;font-family:-apple-system,system-ui,'Noto Sans',sans-serif;color:#000;text-align:left}
+.asheet h4{position:absolute;left:24px;top:28px;margin:0;font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.2px}
+.asheet .ax{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.75);display:grid;place-items:center;cursor:pointer;color:#1c1c1e;padding:0}
+.asheet .aapp{position:absolute;left:20px;top:80px;right:22px;display:flex;gap:14px;align-items:center}
+.asheet .atile{width:56px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
+.asheet .atile img{position:static !important;width:42px !important;height:42px !important}
+.asheet .aapp p{margin:0;font-size:15px;line-height:20px}
+.asheet .acard{position:absolute;left:16px;right:16px;background:#fff;border-radius:28px;overflow:hidden}
+.asheet .arow{height:62px;display:flex;align-items:center;gap:14px;padding:0 18px 0 16px;position:relative;cursor:pointer}
+.asheet .arow+.arow::before{content:'';position:absolute;left:66px;right:16px;top:0;border-top:1px solid #e5e5ea}
+.asheet .aic{width:36px;height:36px;border-radius:10px;background:#f2f2f7;display:grid;place-items:center;flex:none}
+.asheet .aic.blank{background:none}
+.asheet .at b{display:block;font-size:16px;line-height:21px;font-weight:500}
+.asheet .at span{display:block;font-size:13px;line-height:17px;color:#8e8e93}
+.asheet .arad{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;box-sizing:border-box;display:grid;place-items:center;flex:none;transition:background .15s,border-color .15s}
+.asheet .arow.on .arad{background:#0a84ff;border-color:#0a84ff}
+.asheet .arow.on .arad::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.asheet .aclr{margin-left:auto;width:22px;height:22px;border-radius:50%;background:#e5e5ea;display:grid;place-items:center;color:#8e8e93;flex:none}
+.asheet .ago{position:absolute;left:50%;translate:-50% 0;top:374px;min-width:132px;height:46px;padding:0 30px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font:inherit;font-size:17px;line-height:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .sheet .fine{position:absolute;left:24px;top:432px;width:382px;margin:0;font-size:13px;line-height:19px;color:var(--muted)}
 .sheet .homebar{top:612px}
 .jw{left:0;top:0;width:430px;height:932px;pointer-events:none}
@@ -298,7 +320,7 @@ body.bignav .skip{height:40px;padding:0 16px;font-size:16px;line-height:24px;mar
     <button class="ctl primary" id="play"></button>
     <button class="ctl" id="restart">↺ Restart in sync</button>
     <button class="ctl" id="speed">Speed 1×</button>
-    <div class="seg" id="flow" role="group" aria-label="Sign-in path"><button type="button" data-f="email" aria-pressed="true">Email</button><button type="button" data-f="google" aria-pressed="false">Google</button></div>
+    <div class="seg" id="flow" role="group" aria-label="Sign-in path"><button type="button" data-f="email" aria-pressed="true">Email</button><button type="button" data-f="apple" aria-pressed="false">Apple</button><button type="button" data-f="google" aria-pressed="false">Google</button></div>
   </div>
 </header>
 <main class="grid" id="grid"></main>
@@ -727,6 +749,7 @@ class Demo {
     });
     this.loginOpts[0].onclick = () => { manual(); this.go(G); };
     this.loginOpts[4].onclick = () => { manual(); if (this.idx === 3) { this.setFlow('email'); this.go(J); } };
+    this.loginOpts[1].onclick = () => { manual(); this.openApple(); };
     this.buildGoogle(C);
     this.buildJourney(C);
     this.toastEl = h('div', 'toast');
@@ -771,6 +794,63 @@ class Demo {
     sh.append(h('div', 'grab'), head, hr1, title, sub, ...this.accts, other, hr2, fine, at(h('div', 'abs homebar'), 151, 612, 128, 4));
     this.accts.forEach(b => b.onclick = () => { manual(); this.pickAccount(b); });
     C.append(this.scrim, sh);
+    this.buildApple(C);
+  }
+  buildApple(C) {
+    const APPLE_ID = 'deniz.kaya@icloud.com';
+    const scrim = this.ascrim = h('div', 'abs ascrim');
+    scrim.onclick = () => { manual(); this.closeApple(); };
+    const sh = this.asheet = h('div', 'abs asheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Sign Up with Apple');
+    const x = h('button', 'ax'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.onclick = () => { manual(); this.closeApple(); };
+    const app = h('div', 'aapp', h('div', 'atile', img('common/logo')), h('p', null, `Create an account for Riders Club using your Apple Account (${APPLE_ID}).`));
+    const ic = (svg, cls) => { const d = h('div', 'aic' + (cls ? ' ' + cls : '')); d.innerHTML = svg || ''; return d; };
+    const PERSON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.6-4 3.9-6.5 8-6.5s7.4 2.5 8 6.5z"/></svg>';
+    const MAIL = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M3.6 6.2 12 12.6l8.4-6.4" fill="none" stroke="#f2f2f7" stroke-width="1.6"/></svg>';
+    const nameRow = h('div', 'arow', ic(PERSON), h('div', 'at', h('b', null, 'Name'), h('span', null, 'Deniz Kaya')), h('span', 'aclr'));
+    nameRow.querySelector('.aclr').innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    nameRow.onclick = () => this.toast('Your name can be edited here');
+    const nameCard = h('div', 'acard', nameRow); nameCard.style.top = '156px';
+    const share = h('div', 'arow', ic(MAIL), h('div', 'at', h('b', null, 'Share My Email'), h('span', null, APPLE_ID)), h('span', 'arad'));
+    const hide = h('div', 'arow on', ic('', 'blank'), h('div', 'at', h('b', null, 'Hide My Email'), h('span', null, 'Forward To: ' + APPLE_ID)), h('span', 'arad'));
+    [share, hide].forEach(r => { r.setAttribute('role', 'radio'); r.onclick = () => { manual(); this.pickAppleEmail(r === share); }; });
+    this.appleRows = { share, hide };
+    const mailCard = h('div', 'acard', share, hide); mailCard.style.top = '232px';
+    const go = this.agoBtn = h('button', 'ago', 'Continue'); go.type = 'button';
+    go.onclick = () => { manual(); this.appleContinue(); };
+    sh.append(h('h4', null, 'Sign Up with Apple'), x, app, nameCard, mailCard, go);
+    sh.querySelectorAll('.aic svg').forEach(v => v.setAttribute('fill', '#000'));
+    C.append(scrim, sh);
+  }
+  pickAppleEmail(shareIt) {
+    this.appleRows.share.classList.toggle('on', shareIt); this.appleRows.hide.classList.toggle('on', !shareIt);
+    this.appleRows.share.setAttribute('aria-checked', shareIt); this.appleRows.hide.setAttribute('aria-checked', !shareIt);
+  }
+  openApple(t = 0) {
+    if (this.idx !== 3 || this.appleOpen) return;
+    this.appleOpen = true; this.appleTok = (this.appleTok || 0) + 1;
+    this.pickAppleEmail(false); this.agoBtn.replaceChildren('Continue');
+    this.ascrim.style.pointerEvents = 'auto'; this.asheet.style.pointerEvents = 'auto';
+    an(this.ascrim, [{ opacity: 0 }, { opacity: 1 }], 320, t, E.out);
+    an(this.asheet, [{ transform: 'translateY(120%)' }, { transform: 'none' }], 560, t, E.out);
+  }
+  closeApple(t = 0) {
+    if (!this.appleOpen) return;
+    this.appleOpen = false; this.appleTok = (this.appleTok || 0) + 1;
+    this.ascrim.style.pointerEvents = 'none'; this.asheet.style.pointerEvents = 'none';
+    an(this.ascrim, [{ opacity: 0 }], 280, t, E.in);
+    an(this.asheet, [{ transform: 'translateY(120%)' }], 380, t, E.in);
+  }
+  appleContinue() {
+    if (!this.appleOpen || this.agoBtn.querySelector('.uspin')) return;
+    const tok = this.appleTok;
+    this.agoBtn.replaceChildren(h('span', 'uspin w'));
+    setTimeout(() => {
+      if (tok !== this.appleTok || this.idx !== 3) return;
+      this.closeApple(); this.idx = J; this.setSteps(); this.setFlow('apple');
+      this.jGo(0, { t: 180 });
+    }, 1000 * SPEED);
   }
   openSheet(t = 0) {
     this.scrim.style.pointerEvents = 'auto'; this.sheet.style.pointerEvents = 'auto';
@@ -1486,6 +1566,7 @@ class Demo {
     if (this.closeOS) this.closeOS();
     if (this.jhome) { this.homeTok = (this.homeTok || 0) + 1; this.jhome.style.visibility = 'hidden'; this.jhome.getAnimations().forEach(a => a.cancel()); this.jp.garage.getAnimations().forEach(a => a.cancel()); }
     if (this.jw) { this.jIdx = -1; this.jz = 1; this.jw.style.pointerEvents = 'none'; this.jtop.style.pointerEvents = 'none'; Object.values(this.jp).forEach(p => { p.style.zIndex = ''; }); }
+    if (this.asheet) { this.appleOpen = false; this.appleTok = (this.appleTok || 0) + 1; this.ascrim.style.pointerEvents = 'none'; this.asheet.style.pointerEvents = 'none'; }
     if (this.scrim) { this.scrim.style.pointerEvents = 'none'; this.sheet.style.pointerEvents = 'none'; this.accts.forEach(a => a.classList.remove('busy')); }
     (this.loginOpts || []).forEach(o => { o.style.pointerEvents = 'none'; });
     this.screen.getAnimations({ subtree: true }).forEach(a => a.cancel());
@@ -1546,6 +1627,7 @@ class Demo {
   async go(i) {
     const from = this.idx;
     if (i === from) return;
+    if (this.appleOpen) this.closeApple();
     if (i === J) {
       if (from === G) { this.closeSheet(); this.idx = J; this.setSteps(); this.jGo(0, { t: 180 }); return; }
       if (from === 3) { this.idx = J; this.setSteps(); this.jGo(0); return; }
@@ -2067,6 +2149,12 @@ const FLOWS = {
   google: [
     { at: 'login', run: async tok => { T(215, 568); await sleep(300, tok); demos.forEach(d => d.go(G)); await sleep(2000, tok); } },
     { at: 'sheet', run: async tok => { T(130, 510); await sleep(300, tok); demos.forEach(d => d.pickAccount(d.accts[0])); await sleep(2000, tok); } },
+    ...TAIL, ...MOTO_LOC,
+  ],
+  apple: [
+    { at: 'login', run: async tok => {
+      T(215, 636); await sleep(300, tok); demos.forEach(d => d.openApple()); await sleep(1900, tok);
+      T(215, 866); await sleep(300, tok); demos.forEach(d => d.appleContinue()); await sleep(2000, tok); } },
     ...TAIL, ...MOTO_LOC,
   ],
   email: [
